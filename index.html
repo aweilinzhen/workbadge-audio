@@ -88,9 +88,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid #969bad; outline-
 .device-menu-row:active {opacity:.57;}
 .home-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;}
 .home-toolbar-leading,.home-toolbar-actions {display:flex;align-items:center;gap:10px;min-width:0;}
+.home-toolbar:has(.device-chip) {position:relative;}
+.home-toolbar:has(.device-chip) .home-toolbar-actions {margin-left:auto;}
 .home-icon-button {width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:#EAEAEC;color:#171717;padding:0;}
 .home-icon-button svg {width:21px;height:21px;}
-.device-chip {height:44px;max-width:190px;min-width:0;flex:0 1 auto;padding:0 12px;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#EAEAEC;color:#171717;font-size:14px;font-weight:620;white-space:nowrap;}
+.device-chip {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:44px;max-width:190px;min-width:0;flex:0 1 auto;padding:0 12px;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#EAEAEC;color:#171717;font-size:14px;font-weight:620;white-space:nowrap;}
 .device-chip > span:nth-child(2) {min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;}
 .device-chip .device-online-dot {width:8px;height:8px;border-radius:50%;background:#39A76B;flex:none;}
 .device-chip > svg {flex:none;}
@@ -115,19 +117,24 @@ body.drawer-open {position:fixed;top:var(--drawer-scroll-offset,0px);left:0;righ
 .side-menu-root.closing {animation:fade-out .22s ease-in forwards;}
 .side-drawer-brand {height:44px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:730;letter-spacing:-.6px;}
 .side-drawer-close {width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:#F2F2F3;color:#333;}
-.side-profile {display:flex;align-items:center;gap:14px;width:100%;padding:22px 0 24px;margin-top:8px;border:0;border-bottom:1px solid #EEEEEE;background:transparent;text-align:left;color:inherit;}
+.side-profile {display:flex;align-items:center;gap:14px;width:100%;padding:19px 0 21px;margin-top:7px;border:0;border-bottom:1px solid #EEEEEE;background:transparent;text-align:left;color:inherit;flex:none;}
 .side-profile .profile-avatar {width:58px;height:58px;}
 .side-profile .profile-card-copy {gap:4px;}
 .side-profile .profile-card-copy strong {font-size:17px;}
 .side-profile .profile-card-copy>span {font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .side-profile .row-chevron {color:#9297A1;flex:none;}
-.side-menu-items {display:flex;flex-direction:column;padding-top:9px;}
-.side-menu-item {height:56px;min-height:56px;width:100%;display:flex;align-items:center;gap:14px;padding:0;border:0;border-bottom:1px solid #EEEEEE;background:transparent;color:#171717;text-align:left;font-size:16px;font-weight:540;}
+.side-menu-items {display:flex;flex:1 1 auto;min-height:0;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:7px 0;}
+.side-menu-items::-webkit-scrollbar {display:none;}
+.side-menu-group {display:contents;}
+.side-menu-group h2 {display:none;}
+.side-menu-item {height:51px;min-height:51px;width:100%;display:flex;align-items:center;gap:14px;padding:0 3px;border:0;border-bottom:1px solid #EEEEEE;background:transparent;color:#171717;text-align:left;font-size:15px;font-weight:450;}
+.side-menu-item:last-child {border-bottom:0;}
 .side-menu-item > svg:first-child {width:21px;height:21px;color:#555960;flex:none;}
 .side-menu-item > span {flex:1;min-width:0;}
 .side-menu-item > small {color:#9297A1;font-size:13px;white-space:nowrap;}
 .side-menu-item .row-chevron {color:#A2A5AC;flex:none;}
-.side-menu-footer {margin-top:auto;padding-top:9px;border-top:1px solid #EEEEEE;}
+.side-menu-item:active {opacity:.58;}
+.side-menu-footer {flex:none;margin-top:auto;padding-top:5px;border-top:1px solid #EEEEEE;}
 .side-logout {height:56px;width:100%;display:flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;color:#9297A1;text-align:left;font-size:15px;font-weight:520;}
 .side-logout svg {width:21px;height:21px;}
 .side-dialog-backdrop {position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.32);}
@@ -447,6 +454,106 @@ body.drawer-open {position:fixed;top:var(--drawer-scroll-offset,0px);left:0;righ
 .account-profile-edit-form {display:grid;gap:15px;}
 .account-profile-edit-form input {height:54px;border:1px solid #E5E5E5;border-radius:14px;padding:0 16px;color:#333333;background:#FFFFFF;font-size:16px;}
 .account-profile-save {height:54px;border:0;border-radius:14px;background:#333333;color:#FFFFFF;font-size:17px;font-weight:600;}
+.app-shell:has(.hotwords-page) {background:#FFFFFF;}
+.app-shell:has(.hotwords-page) > .status-bar,.app-shell:has(.hotwords-page) > .home-area {background:#FFFFFF;}
+.hotwords-page {min-height:calc(100dvh - 56px);margin:0 -16px;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#FFFFFF;color:#333333;}
+.main-content:has(.hotwords-page) {padding-bottom:0;}
+.hotwords-header {height:72px;flex:none;margin:0 -20px 8px;padding:0 20px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;background:#FFFFFF;}
+.hotwords-header button {width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#333333;padding:0;}
+.hotwords-header h1 {margin:0;text-align:center;color:#333333;font-size:20px;font-weight:550;}
+.hotwords-description {margin:6px 0 18px;color:#888888;font-size:14px;line-height:1.55;}
+.hotwords-form {display:grid;gap:12px;}
+.hotwords-input {width:100%;min-height:112px;resize:vertical;padding:14px;border:1px solid #E5E5E5;border-radius:16px;background:#FFFFFF;color:#333333;font-size:15px;line-height:1.55;outline:none;}
+.hotwords-input::placeholder {color:#A0A0A0;}
+.hotwords-input:focus {border-color:#B9B9B9;}
+.hotwords-add {height:48px;border:0;border-radius:14px;background:#171717;color:#FFFFFF;font-size:16px;font-weight:600;}
+.hotwords-list-section {margin-top:26px;}
+.hotwords-list-heading {display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;}
+.hotwords-list-heading h2 {margin:0;color:#333333;font-size:17px;font-weight:620;}
+.hotwords-count {color:#888888;font-size:13px;white-space:nowrap;}
+.hotwords-list {min-height:48px;overflow:hidden;border:1px solid #EEEEEE;border-radius:24px;background:#FFFFFF;}
+.hotwords-empty-state {min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px 16px;text-align:center;color:#9297A1;}
+.hotwords-empty-state svg {color:#A7AAB1;}
+.hotwords-empty-state strong {color:#555960;font-size:15px;font-weight:600;}
+.hotwords-empty-state span {font-size:13px;line-height:1.5;}
+.app-shell:has(.voiceprint-page),.app-shell:has(.voiceprint-capture-page),.app-shell:has(.voiceprint-name-page) {background:#FFFFFF;}
+.app-shell:has(.voiceprint-page) > .status-bar,.app-shell:has(.voiceprint-capture-page) > .status-bar,.app-shell:has(.voiceprint-name-page) > .status-bar,.app-shell:has(.voiceprint-page) > .home-area,.app-shell:has(.voiceprint-capture-page) > .home-area,.app-shell:has(.voiceprint-name-page) > .home-area {background:#FFFFFF;}
+.main-content:has(.voiceprint-page),.main-content:has(.voiceprint-name-page) {height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:0;}
+.main-content:has(.voiceprint-capture-page) {height:calc(100dvh - 56px);min-height:0;overflow:hidden;padding-bottom:0;}
+.main-content:has(.voiceprint-page)::-webkit-scrollbar,.main-content:has(.voiceprint-capture-page)::-webkit-scrollbar,.main-content:has(.voiceprint-name-page)::-webkit-scrollbar {display:none;}
+.voiceprint-page,.voiceprint-capture-page {min-height:calc(100dvh - 56px);margin:0 -16px;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#FFFFFF;color:#333333;}
+.voiceprint-capture-page {height:100%;min-height:0;overflow:hidden;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px));}
+.voiceprint-header {height:72px;flex:none;margin:0 -20px 8px;padding:0 20px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;background:#FFFFFF;}
+.voiceprint-header button {width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#333333;padding:0;}
+.voiceprint-header h1 {margin:0;text-align:center;color:#333333;font-size:20px;font-weight:550;}
+.voiceprint-name-page {min-height:calc(100dvh - 56px);margin:0 -16px;padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#FFFFFF;color:#333333;}
+.voiceprint-name-page .voiceprint-header {grid-template-columns:42px 1fr 42px;}
+.voiceprint-name-close {grid-column:3;grid-row:1;border-radius:50% !important;background:#F4F4F5 !important;}
+.voiceprint-name-content {margin-top:26px;}
+.voiceprint-name-description {margin:0 0 30px;color:#888888;font-size:14px;line-height:1.65;}
+.voiceprint-name-label {display:block;margin-bottom:10px;color:#333333;font-size:15px;font-weight:550;}
+.voiceprint-name-input {width:100%;height:52px;padding:0 15px;border:1px solid #E4E4E7;border-radius:14px;background:#FFFFFF;color:#252525;font:inherit;font-size:16px;outline:none;}
+.voiceprint-name-input:focus {border-color:#A8A8AD;}
+.voiceprint-name-input::placeholder {color:#A0A0A5;}
+.voiceprint-name-footer {margin-top:auto;padding-top:24px;}
+.voiceprint-name-next {margin-top:0;}
+.voiceprint-name-next:disabled {background:#9297A1;color:#FFFFFF;opacity:.65;}
+.voiceprint-description {margin:6px 0 22px;color:#888888;font-size:14px;line-height:1.6;}
+.voiceprint-card {padding:23px 18px;border:1px solid #EEEEEE;border-radius:20px;background:#FFFFFF;box-shadow:0 4px 14px rgba(0,0,0,.025);}
+.voiceprint-status-card {display:flex;flex-direction:column;align-items:center;text-align:center;}
+.voiceprint-empty-card {padding:20px 18px;}
+.voiceprint-empty-card .voiceprint-symbol {margin-bottom:14px;}
+.voiceprint-empty-card .voiceprint-primary {margin-top:18px;}
+.voiceprint-symbol {width:68px;height:68px;display:grid;place-items:center;margin-bottom:16px;border-radius:50%;background:#F4F4F5;color:#444444;}
+.voiceprint-symbol svg {width:32px;height:32px;}
+.voiceprint-status-card h2 {margin:0;color:#252525;font-size:18px;font-weight:650;}
+.voiceprint-status-copy {margin:8px 0 0;color:#888888;font-size:14px;line-height:1.55;}
+.voiceprint-date {margin-top:11px;color:#9297A1;font-size:13px;}
+.voiceprint-primary {width:100%;height:50px;margin-top:23px;border:0;border-radius:15px;background:#171717;color:#FFFFFF;font-size:16px;font-weight:600;}
+.voiceprint-secondary {width:100%;height:48px;margin-top:10px;border:1px solid #E6E6E6;border-radius:15px;background:#FFFFFF;color:#333333;font-size:15px;font-weight:550;}
+.voiceprint-service-note {margin:14px 4px 0;color:#9297A1;font-size:12px;line-height:1.55;text-align:center;}
+.voiceprint-capture-card {flex:none;max-height:min(60dvh,390px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;text-align:center;margin:8px 0 0;padding:16px 18px 14px;}
+.voiceprint-mic-button {width:80px;height:80px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:#171717;color:#FFFFFF;}
+.voiceprint-mic-button svg {width:34px;height:34px;}
+.voiceprint-mic-button:disabled {background:#9297A1;}
+.voiceprint-capture-state {min-height:25px;margin-top:8px;color:#555960;font-size:15px;font-weight:580;}
+.voiceprint-capture-time {margin-top:3px;color:#9297A1;font-variant-numeric:tabular-nums;font-size:14px;}
+.voiceprint-ready-meta {width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px;}
+.voiceprint-ready-meta .voiceprint-capture-state {margin:0;}
+.voiceprint-ready-meta .voiceprint-capture-time {margin:0;}
+.voiceprint-player {width:100%;display:grid;grid-template-columns:34px minmax(40px,1fr) auto;align-items:center;gap:10px;margin-top:19px;}
+.voiceprint-player audio {display:none;}
+.voiceprint-player-toggle {width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:#171717;color:#FFFFFF;padding:0;}
+.voiceprint-player-toggle svg {width:17px;height:17px;}
+.voiceprint-player-progress {width:100%;height:4px;margin:0;accent-color:#171717;}
+.voiceprint-player-time {color:#858991;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.voiceprint-live-wave {height:30px;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:7px;color:#242424;}
+.voiceprint-live-wave i {width:3px;height:8px;border-radius:3px;background:currentColor;animation:voiceprint-wave .7s ease-in-out infinite alternate;animation-delay:calc(var(--wave-index)*-0.047s);}
+@keyframes voiceprint-wave {from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(2.8);opacity:1}}
+.voiceprint-primary:disabled {background:#9297A1;color:#FFFFFF;opacity:.65;}
+.voiceprint-submitting {display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;color:#777B83;font-size:13px;}
+.voiceprint-submitting strong {color:#333333;font-size:15px;}
+.voiceprint-spinner {width:25px;height:25px;border:2px solid #E5E5E5;border-top-color:#171717;border-radius:50%;animation:voiceprint-spin .8s linear infinite;}
+@keyframes voiceprint-spin {to{transform:rotate(360deg)}}
+.voiceprint-authorized {display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#777B83;font-size:13px;}
+.voiceprint-authorized button {border:0;background:transparent;color:#555960;font-size:13px;padding:5px 0;}
+.voiceprint-reading-prompt {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 0 8px;padding:12px 2px 10px;}
+.voiceprint-reading-prompt::-webkit-scrollbar {display:none;}
+.voiceprint-reading-prompt p {margin:0;color:#44464C;font-size:18px;line-height:1.7;}
+.voiceprint-reading-prompt p + p {margin-top:20px;}
+.voiceprint-symbol img {width:100%;height:100%;border-radius:50%;object-fit:cover;}
+.voiceprint-consent-box {margin-top:17px;padding:15px;border:1px solid #EEEEEE;border-radius:16px;background:#FFFFFF;}
+.voiceprint-consent-box h3 {margin:0 0 8px;color:#333333;font-size:14px;font-weight:620;}
+.voiceprint-consent-copy {margin:0;color:#777B83;font-size:12px;line-height:1.65;}
+.voiceprint-consent-check {display:flex;align-items:flex-start;gap:9px;margin-top:13px;color:#4D5057;font-size:13px;line-height:1.5;}
+.voiceprint-consent-check input {width:18px;height:18px;flex:none;margin:0;accent-color:#171717;}
+.voiceprint-error {margin:13px 0 0;color:#B34F4F;font-size:13px;line-height:1.5;text-align:center;}
+.voiceprint-status-card .voiceprint-primary {margin-top:22px;}
+.hotwords-row {min-height:54px;display:flex;align-items:center;gap:12px;padding:0 14px 0 16px;}
+.hotwords-row + .hotwords-row {border-top:1px solid #EEEEEE;}
+.hotwords-row > span {min-width:0;flex:1;overflow-wrap:anywhere;color:#333333;font-size:15px;}
+.hotwords-delete {width:36px;height:36px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8C8C8C;padding:0;}
+.hotwords-delete:active {background:#F3F3F3;}
 .app-shell:has(.about-screen) {background:#FFFFFF;}
 .app-shell:has(.about-screen) > .status-bar,.app-shell:has(.about-screen) > .home-area {background:#FFFFFF;}
 .about-screen {min-height:calc(100dvh - 56px);margin:0 -16px;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#FFFFFF;color:#333333;}
@@ -470,9 +577,9 @@ body.drawer-open {position:fixed;top:var(--drawer-scroll-offset,0px);left:0;righ
 .about-version-value {display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #EEEEEE;}
 .about-version-value span:first-child {color:#777980;}
 .about-update-check {width:100%;height:48px;margin-top:22px;border:0;border-radius:14px;background:#333438;color:#FFFFFF;font-size:15px;font-weight:600;}
-.main-content:has(.profile-page),.main-content:has(.account-page) {height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
+.main-content:has(.profile-page),.main-content:has(.account-page),.main-content:has(.hotwords-page) {height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
 .main-content:has(.about-screen) {height:calc(100dvh - 56px);padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
-.main-content:has(.profile-page)::-webkit-scrollbar,.main-content:has(.account-page)::-webkit-scrollbar {display:none;}
+.main-content:has(.profile-page)::-webkit-scrollbar,.main-content:has(.account-page)::-webkit-scrollbar,.main-content:has(.hotwords-page)::-webkit-scrollbar {display:none;}
 .app-shell.card-editor-open {background:#FAFBFE;}
 .app-shell.card-editor-open > .status-bar {display:none;}
 .app-shell.card-editor-open > .main-content {height:100dvh;min-height:100dvh;padding:0;overflow:hidden;}
@@ -498,11 +605,90 @@ body.drawer-open {position:fixed;top:var(--drawer-scroll-offset,0px);left:0;righ
 .sheet-grabber {width:38px; height:4px; margin:0 auto 13px; background:#dce0e7; border-radius:99px;}
 .sheet-heading {display:flex; align-items:center; justify-content:space-between;}
 .sheet-heading h2 {font-size:18px; margin:5px 0 18px;}
+.recording-topbar {position:relative;grid-template-columns:40px minmax(0,1fr) 40px;}
+.recording-topbar h1 {position:absolute;left:50%;width:calc(100% - 142px);transform:translateX(-50%);}
+.recording-topbar-actions {position:absolute;right:0;top:50%;transform:translateY(-50%);height:40px;display:flex;align-items:center;gap:0;padding:3px;border:1px solid #E6E6E8;border-radius:999px;background:#FFFFFF;}
+.recording-topbar-actions button {width:38px;height:32px;border-radius:999px;transition:background .16s ease,transform .12s ease;}
+.recording-topbar-actions button:hover {background:#F4F4F5;}
+.recording-topbar-actions button:active {transform:scale(.94);background:#EEEEF0;}
+.recording-ops-sheet {max-height:min(82dvh,680px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(25px,env(safe-area-inset-bottom));}
+.recording-ops-heading {display:grid;grid-template-columns:32px 1fr 32px;align-items:center;min-height:42px;margin-bottom:8px;}
+.recording-ops-heading h2 {margin:0;text-align:center;font-size:17px;font-weight:650;}
+.recording-ops-heading-spacer {width:30px;height:30px;}
 .recording-ops-group {margin-top:8px;}
 .recording-ops-label {margin:13px 0 5px;color:#898B92;font-size:12px;font-weight:600;letter-spacing:.2px;}
 .recording-ops-row {width:100%;min-height:53px;display:flex;align-items:center;gap:14px;padding:0 3px;border:0;border-bottom:1px solid #EEEEF0;background:#FFFFFF;color:#333438;text-align:left;font-size:15px;}
 .recording-ops-row svg {color:#55575D;flex:none;}
+.recording-ops-row .voiceprint-spinner {width:21px;height:21px;flex:none;margin:0 0 0 1px;border-width:2px;}
+.recording-ops-row.danger,.recording-ops-row.danger svg {color:#C94B4B;}
 .recording-ops-row:last-child {border-bottom:0;}
+.retranscribe-section-title {margin:10px 0 8px;color:#45474D;font-size:13px;font-weight:650;}
+.retranscribe-mode-list {display:grid;gap:8px;}
+.retranscribe-mode-card {width:100%;min-height:55px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #E6E7EA;border-radius:14px;background:#FFFFFF;color:#333438;text-align:left;}
+.retranscribe-mode-card.selected {border-color:#93BFEF;background:#F5FAFF;}
+.retranscribe-mode-copy {flex:1;min-width:0;display:grid;gap:0;}
+.retranscribe-mode-copy strong {font-size:14px;font-weight:620;}
+.retranscribe-radio {width:19px;height:19px;flex:none;border:1.5px solid #C7C9CE;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;}
+.retranscribe-mode-card.selected .retranscribe-radio {border-color:#4B99E5;background:#4B99E5;}
+.retranscribe-mode-card.selected .retranscribe-radio svg {width:12px;height:12px;}
+.retranscribe-template-select {width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 13px;border:1px solid #E4E5E8;border-radius:12px;background:#FFFFFF;color:#34363B;text-align:left;font-size:14px;}
+.retranscribe-template-select:disabled {color:#777980;background:#F8F8F9;cursor:default;}
+.retranscribe-template-list {max-height:28dvh;overflow:auto;margin-top:7px;border:1px solid #E7E8EA;border-radius:12px;background:#FFFFFF;}
+.retranscribe-template-option {width:100%;min-height:47px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:0;border-bottom:1px solid #F0F0F1;background:#FFFFFF;color:#333438;text-align:left;font-size:13px;}
+.retranscribe-template-option:last-child {border-bottom:0;}
+.retranscribe-template-empty {margin:0;padding:12px;color:#85878E;font-size:12px;line-height:1.5;}
+.retranscribe-actions {position:sticky;bottom:calc(-1 * max(25px,env(safe-area-inset-bottom)));display:flex;gap:10px;margin:18px -21px calc(-1 * max(25px,env(safe-area-inset-bottom)));padding:12px 21px max(25px,env(safe-area-inset-bottom));background:#FFFFFF;}
+.retranscribe-actions button {height:43px;flex:1;border:0;border-radius:99px;background:#F0F0F2;color:#44464C;font-size:14px;font-weight:600;}
+.retranscribe-actions button.primary {background:#171717;color:#FFFFFF;}
+.retranscribe-actions button.primary:disabled {background:#BFC1C6;color:#FFFFFF;cursor:default;}
+.recording-retranscribe-status {display:grid;justify-items:center;gap:12px;padding:27px 10px 34px;text-align:center;}
+.recording-retranscribe-status .voiceprint-spinner {width:28px;height:28px;}
+.recording-retranscribe-status strong {font-size:15px;font-weight:620;}
+.recording-retranscribe-status small {color:#85878E;font-size:12px;line-height:1.5;}
+.recording-speaker-sheet-backdrop {position:absolute;inset:56px 0 0;z-index:24;display:flex;align-items:flex-end;background:rgba(17,18,20,.42);}
+.recording-speaker-sheet {width:100%;max-height:calc(100% - 12px);display:flex;flex-direction:column;overflow:hidden;border-radius:25px 25px 0 0;background:#F5F6F8;color:#292A2D;box-shadow:0 -8px 30px rgba(0,0,0,.08);animation:speakerSheetRise .24s ease-out;}
+@keyframes speakerSheetRise {from{transform:translateY(22px);opacity:.7;}to{transform:translateY(0);opacity:1;}}
+.recording-speaker-grabber {width:38px;height:4px;flex:none;margin:9px auto 7px;border-radius:99px;background:#C9CBD0;}
+.recording-speaker-page-header {height:54px;flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:0 17px;}
+.recording-speaker-page-header h1 {margin:0;text-align:center;font-size:17px;font-weight:650;}
+.recording-speaker-page-header button {width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#E8E9EC;color:#45474D;}
+.recording-speaker-page-header .speaker-save {justify-self:end;background:#3584F6;color:#FFFFFF;}
+.recording-speaker-scroll {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px 16px max(10px,env(safe-area-inset-bottom));}
+.recording-speaker-explainer {margin:0 3px 18px;color:#777A82;font-size:13px;line-height:1.55;}
+.recording-speaker-demo-list {display:grid;gap:12px;}
+.recording-speaker-demo-card {padding:14px;border:1px solid #ECEDEF;border-radius:17px;background:#FFFFFF;}
+.recording-speaker-demo-card-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.recording-speaker-demo-label {font-size:13px;font-weight:600;color:#55575D;white-space:nowrap;}
+.recording-speaker-demo-input {width:100%;height:42px;padding:0 12px;border:1px solid #E4E5E7;border-radius:11px;background:#FFFFFF;color:#292A2D;font-size:15px;outline:none;}
+.recording-speaker-demo-input:focus {border-color:#AEB0B6;}
+.recording-speaker-demo-transcript {display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:11px 12px;border-radius:12px;background:#F4F5F6;color:#4D5057;font-size:13px;line-height:1.6;}
+.recording-speaker-demo-transcript span {flex:1;}
+.recording-speaker-demo-wave {flex:none;margin-top:2px;color:#81848B;}
+.recording-speaker-page-header button:focus-visible,.recording-speaker-demo-input:focus-visible {outline:2px solid #969bad;outline-offset:2px;}
+.recording-speaker-group {margin:0 0 15px;padding:15px;border:1px solid #ECEDEF;border-radius:17px;background:#FFFFFF;}
+.recording-speaker-group-head {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:13px;}
+.recording-speaker-name {width:100%;height:44px;padding:0 12px;border:1px solid #E1E2E5;border-radius:11px;background:#FFFFFF;color:#303136;font-size:15px;outline:none;}
+.recording-speaker-name:focus {border-color:#AEB0B6;}
+.recording-speaker-count {color:#898B92;font-size:12px;white-space:nowrap;}
+.recording-speaker-fragments {display:grid;gap:8px;}
+.recording-speaker-fragment {width:100%;padding:10px 11px;border:0;border-radius:11px;background:#F5F5F6;color:#333438;text-align:left;}
+.recording-speaker-fragment:disabled {cursor:default;}
+.recording-speaker-fragment time {display:block;margin-bottom:5px;color:#898B92;font-size:11px;}
+.recording-speaker-fragment p {margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;}
+.recording-speaker-fragment p.collapsed {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}
+.recording-speaker-fragment-expand {justify-self:start;padding:4px 0;border:0;background:transparent;color:#6F7279;font-size:12px;}
+.recording-speaker-view-all {justify-self:start;margin-top:9px;padding:4px 0;border:0;background:transparent;color:#4C4F55;font-size:13px;font-weight:550;}
+.recording-speaker-empty {margin:42px 10px;color:#898B92;text-align:center;font-size:14px;line-height:1.6;}
+.recording-speaker-page-header button:focus-visible,.recording-speaker-name:focus-visible {outline:2px solid #969bad;outline-offset:2px;}
+.recording-transcript-edit-list {display:grid;gap:11px;max-height:48dvh;overflow-y:auto;padding:1px 1px 5px;}
+.recording-transcript-edit-row {display:grid;gap:6px;color:#73767D;font-size:12px;}
+.recording-transcript-edit-row textarea {width:100%;min-height:76px;resize:vertical;padding:10px 11px;border:1px solid #E2E3E6;border-radius:11px;background:#FAFAFB;color:#333438;font:inherit;font-size:14px;line-height:1.55;}
+.recording-transcript-edit-row textarea:focus {outline:none;border-color:#AEB0B6;}
+.recording-rename-input:focus {border-color:#AEB0B6;}
+.recording-sheet-actions {position:sticky;bottom:calc(-1 * max(25px,env(safe-area-inset-bottom)));display:flex;gap:10px;margin:14px -21px calc(-1 * max(25px,env(safe-area-inset-bottom)));padding:12px 21px max(25px,env(safe-area-inset-bottom));border-top:1px solid #F0F0F1;background:#FFFFFF;}
+.recording-sheet-actions button {height:43px;flex:1;border:0;border-radius:12px;background:#F0F0F2;color:#44464C;font-size:14px;font-weight:600;}
+.recording-sheet-actions button.primary {background:#171717;color:#FFFFFF;}
+.recording-sheet-actions button:disabled {opacity:.55;}
 .recording-rename-input {width:100%;height:48px;padding:0 13px;border:1px solid #E2E3E6;border-radius:12px;background:#FAFAFB;color:#333438;font-size:15px;}
 .recording-rename-actions {display:flex;gap:10px;margin-top:15px;}
 .recording-rename-actions button {height:43px;flex:1;border:0;border-radius:12px;background:#F0F0F2;color:#44464C;font-size:14px;font-weight:600;}
@@ -737,6 +923,11 @@ const icons = {
   pause: '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 10.8 7.4-4.3m-7.4 6.7 7.4 4.3"/>',
+  moreHorizontal: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/>',
+  userEdit: '<path d="M15.5 20H5.8c-1.4 0-2.3-.8-2.3-2.1v-1.2c0-3.4 3.5-5.2 8.5-5.2 1.2 0 2.3.1 3.3.4M12.8 6.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path d="m15 17 4.7-4.7 2 2L17 19l-2.5.5.5-2.5Z"/>',
   more: '<circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
   memory: '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v5h4M12 11v6m-3-3 3 3 3-3"/>',
   newChat: '<path d="M20 11.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5"/><path d="M8 9h8M8 13h5m5 0v8m-4-4h8"/>',
@@ -755,6 +946,7 @@ const icons = {
   ,globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.8 9h18.4M2.8 15h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5c-2.4-2.6-3.6-5.8-3.6-9.5S9.6 5.1 12 2.5Z"/>'
   ,robot: '<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 3v4M8 13h.01M16 13h.01M8 17c2.3 1.6 5.7 1.6 8 0M3 12H1m22 0h-2"/>'
   ,wave: '<path d="M3 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/>'
+  ,monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>'
   ,bell: '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>'
   ,info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10h.01"/>'
   ,logout: '<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M15 16l5-4-5-4m5 4H9"/>'
@@ -777,25 +969,61 @@ const FILES = [
 ];
 const MOCK_TRANSCRIPT_SEGMENTS=[{time:'00:01',speaker:'说话人 01',text:'这周末天气好像不错，我想带家人去海边露营。需要准备帐篷、折叠椅、防潮垫，还有一些吃的喝的。最好周六上午出发，避开中午最热的时候。晚上可以在海边看看日落，第二天睡醒再慢慢回来。'},{time:'00:14',speaker:'说话人 01',text:'我们可以把核心的录音和智能问答保留下来，让操作更清晰，第一次使用也能很快上手。'}];
 const MOCK_RECORDING_SUMMARY={topic:'录音产品设计简化与功能精简，围绕录音和 AI 问答等核心场景，提升产品易用性。',conclusions:['聚焦录音、转写和智能问答等主要能力。','精简低频功能与复杂操作流程，降低使用门槛。','后续围绕核心场景继续优化交互体验。'],actions:['梳理现有功能并确定精简优先级。','进一步完善核心录音与 AI 交互流程。'],mindMap:'核心体验 → 录音记录 → 内容转写 → AI 总结与问答'};
-const transcriptFor=(file)=>file.transcriptSegments||MOCK_TRANSCRIPT_SEGMENTS;
+const recordingTranscriptStorageKey=(fileId)=>'jeetoo.recording-transcript.v1:'+fileId;
+function readSavedRecordingTranscript(file){try{const value=JSON.parse(localStorage.getItem(recordingTranscriptStorageKey(file.id))||'null');return Array.isArray(value)?value:null;}catch{return null;}}
+const transcriptFor=(file)=>readSavedRecordingTranscript(file)||file.transcriptSegments||MOCK_TRANSCRIPT_SEGMENTS;
+const realTranscriptFor=(file)=>Array.isArray(file?.transcriptSegments)?file.transcriptSegments:[];
 const summaryFor=(file)=>file.summary||MOCK_RECORDING_SUMMARY;
-const state = {tab:'files', device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingDialog:null, recordingDraftTitle:'', detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, boundSuccess:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
+const speakerNamesStorageKey=(fileId)=>`jeetoo.recording-speakers.v1:${fileId}`;
+function segmentSpeakerId(segment){const id=segment?.speaker_id??segment?.speakerId??segment?.speaker;return id===undefined||id===null||String(id).trim()===''?null:String(id);}
+function recordingSpeakerEntries(file,segments=transcriptFor(file)){
+ const seen=new Set();return segments.map(segmentSpeakerId).filter(source=>{if(source===null||seen.has(source))return false;seen.add(source);return true;}).map((source,index)=>({source,defaultName:`发言人 ${index+1}`}));
+}
+function savedRecordingSpeakerNames(file){try{const value=JSON.parse(localStorage.getItem(speakerNamesStorageKey(file.id))||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
+function recordingSpeakerName(file,source){const id=source===undefined||source===null?null:String(source),entry=recordingSpeakerEntries(file).find(item=>item.source===id);if(!entry)return id||'未知发言人';const saved=savedRecordingSpeakerNames(file)[id];return typeof saved==='string'&&saved.trim()?saved.trim():entry.defaultName;}
+function formatSegmentTimestamp(segment){const ms=segment?.start_ms??segment?.startMs;if(Number.isFinite(Number(ms))){const seconds=Number(ms)/1000,mins=Math.floor(seconds/60),secs=(seconds%60).toFixed(Number.isInteger(seconds)?0:1).padStart(2,'0');return `${String(mins).padStart(2,'0')}:${secs}`;}const raw=segment?.timestamp??segment?.time??segment?.start_time??segment?.startTime??segment?.start;if(typeof raw==='number'){const seconds=raw,mins=Math.floor(seconds/60),secs=(seconds%60).toFixed(Number.isInteger(seconds)?0:1).padStart(2,'0');return `${String(mins).padStart(2,'0')}:${secs}`;}return raw===undefined||raw===null?'':String(raw);}
+function segmentStartSeconds(segment){for(const key of ['start_ms','startMs'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key])/1000;for(const key of ['start_seconds','startSeconds','start'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key]);const stamp=segment?.timestamp??segment?.time??segment?.start_time??segment?.startTime??segment?.start;if(typeof stamp==='string'){const parts=stamp.split(':').map(Number);if(parts.length===2&&parts.every(Number.isFinite))return parts[0]*60+parts[1];if(parts.length===3&&parts.every(Number.isFinite))return parts[0]*3600+parts[1]*60+parts[2];}return null;}
+function mockSpeakerDisplayName(file,source){const sources=[...new Set(transcriptFor(file).map(segmentSpeakerId).filter(value=>value!==null))],index=sources.indexOf(source);if(index<0)return recordingSpeakerName(file,source);const speaker=MOCK_NAMED_SPEAKERS[index%MOCK_NAMED_SPEAKERS.length],saved=savedMockSpeakerNames(file)[speaker.id];return typeof saved==='string'&&saved.trim()?saved.trim():speaker.name;}
+function formatRecordingTranscript(file){return transcriptFor(file).map(segment=>`${formatSegmentTimestamp(segment)}  ${mockSpeakerDisplayName(file,segmentSpeakerId(segment))}\n${segment.text}`).join('\n\n');}
+const state = {tab:'files', device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingActionMode:'more', recordingDialog:null, recordingDraftTitle:'', recordingSpeakerDrafts:{}, recordingTranscriptDrafts:[], recordingExporting:false, recordingGenerationMode:'transcript-summary', recordingTemplateOpen:false, recordingSelectedTemplateId:null, recordingSpeakerPage:false, recordingSpeakerExpanded:{}, recordingSpeakerExpandedSegments:{}, detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, hotwordsPage:false, voiceprintPage:null, voiceprintNameDraft:'', voiceprintPendingName:'', voiceprintStatus:'not-enrolled', voiceprintCaptureStatus:'idle', voiceprintDemoMode:false, voiceprintSeconds:0, voiceprintConsent:false, voiceprintOriginalRecord:null, voiceprintBlob:null, voiceprintError:'', voiceprintRecord:null, voiceprintDeleteConfirm:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
 let aiHistoryOpen=false, aiHistoryDetail=null, aiHistoryNotice='', aiHistoryReturnScrollTop=0, aiPanelFromNav=false;
+const voiceprintStorageKey=()=>`jeetoo.voiceprint.${encodeURIComponent(state.account.email||'demo')}`;
+function readVoiceprintRecord(){try{const raw=localStorage.getItem(voiceprintStorageKey());if(!raw)return null;const value=JSON.parse(raw);return value&&value.recordedAt?value:null;}catch{return null;}}
+function saveVoiceprintRecord(record){localStorage.setItem(voiceprintStorageKey(),JSON.stringify(record));}
+function deleteVoiceprintRecord(){localStorage.removeItem(voiceprintStorageKey());}
+state.voiceprintRecord=readVoiceprintRecord();state.voiceprintStatus=state.voiceprintRecord?'enrolled':'not-enrolled';
+
 let aiHistoryRecords=[{id:'share',title:'分享你的快乐',summary:'这条笔记里就一句「这是想法」，别的没写。不过你说「…',dialogue:['这是想法','这条笔记里就一句「这是想法」，别的没写。不过你说起来时很开心，要不要多讲讲当时想到的事情？']},{id:'today',title:'今天想聊点啥',summary:'你好呀，我在。今天想聊点什么？',dialogue:['你好呀，我在。今天想聊点什么？','我想聊聊这周末的安排。']}];
 let aiHistoryMenuId=null, aiHistoryDialog=null, aiHistoryEditingId=null, aiHistorySearchOpen=false;
-let playbackTimer=null, toastTimer=null, firmwareTimer=null, aiPressTimer=null, aiPressTriggered=false, aiDragStart=null, aiInsightTimer=null, aiPanelTimer=null, sidebarCloseTimer=null;
-let fileLongPressTimer=null,fileLongPressTarget=null,fileLongPressOrigin=null,fileLongPressTriggered=false,fileLongPressSuppressClick=false;
+let playbackTimer=null, toastTimer=null, firmwareTimer=null, aiPressTimer=null, aiPressTriggered=false, aiDragStart=null, aiInsightTimer=null, aiPanelTimer=null, sidebarCloseTimer=null, recordingSnippetAudio=null, recordingSnippetAudioUrl=null, recordingSnippetAudioFileId=null, recordingSnippetAudioUrlFileId=null;
+let voiceprintStream=null,voiceprintRecorder=null,voiceprintChunks=[],voiceprintTimer=null,voiceprintSubmitTimer=null,voiceprintStartedAt=0,voiceprintPreviewUrl=null,voiceprintCaptureGeneration=0,voiceprintInterrupted=false;
+let fileLongPressTimer=null,fileLongPressTarget=null,fileLongPressOrigin=null,fileLongPressTriggered=false,fileLongPressSuppressClick=false,recordingSheetStartY=null;
 let photoLongPressTimer=null,photoLongPressId=null,photoLongPressStart=null,photoLongPressTriggered=false,photoLongPressSuppressClick=false;
 function openSidebar(){clearTimeout(sidebarCloseTimer);state.sidebarClosing=false;state.sidebarOpen=true;state.restoreSidebarScroll=false;state.sidebarScrollTop=document.getElementById('content')?.scrollTop||0;state.sidebarWindowScrollY=window.scrollY||document.documentElement.scrollTop||0;state.menu=false;state.sortOpen=false;render();}
 function closeSidebarAnimated(){if(!state.sidebarOpen||state.sidebarClosing)return;state.sidebarClosing=true;renderModal();clearTimeout(sidebarCloseTimer);sidebarCloseTimer=window.setTimeout(()=>{state.sidebarOpen=false;state.sidebarClosing=false;state.profileDialog=null;state.restoreWindowScroll=true;render();},230);}
 const escapeHtml=(s)=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+const HOTWORDS_LIMIT=50;
+const hotwordsStorageKey=()=>`jeetoo.hotwords.v1:${String(state.account.email||'').trim().toLocaleLowerCase()}`;
+function readHotwords(){try{const value=JSON.parse(localStorage.getItem(hotwordsStorageKey())||'[]');return Array.isArray(value)?value.filter(item=>typeof item==='string').slice(0,HOTWORDS_LIMIT):[];}catch{return [];}}
+function writeHotwords(words){try{localStorage.setItem(hotwordsStorageKey(),JSON.stringify(words));return true;}catch{return false;}}
+function addHotwords(text){
+ const incoming=String(text||'').split(/\r?\n/).map(word=>word.trim()).filter(Boolean),words=readHotwords(),existing=new Set(words),unique=[...new Set(incoming)].filter(word=>!existing.has(word));
+ if(!unique.length)return {status:'unchanged',words};
+ const remaining=Math.max(0,HOTWORDS_LIMIT-words.length);
+ if(!remaining)return {status:'full',words};
+ const next=[...words,...unique.slice(0,remaining)];
+ if(!writeHotwords(next))return {status:'error',words};
+ return {status:unique.length>remaining?'partial':'added',words:next};
+}
+function deleteHotwordAt(index){const words=readHotwords();if(!Number.isInteger(index)||index<0||index>=words.length)return {status:'unchanged',words};words.splice(index,1);return writeHotwords(words)?{status:'deleted',words}:{status:'error',words:readHotwords()};}
 const deviceDisplayName=(name)=>String(name||'').replace(/^Jeetoo(?=\s)/i,'JEETOO');
 const label=()=>'<span class="ai-label">AI</span>';
 const homeText=()=>({
- zh:{files:'录音文件',latest:'最新录音优先',earliest:'最早录音优先',search:'搜索录音标题',close:'取消搜索',openMenu:'打开菜单',closeMenu:'关闭菜单',menuLabel:'JEETOO 菜单',profile:'个人资料',card:'工卡',language:'语言',about:'关于',logout:'退出登录',logoutConfirm:'确认退出当前演示账号？',cancel:'取消',confirmLogout:'确认退出',brand:'JEETOO',sort:'排序方式'},
- en:{files:'Recordings',latest:'Newest first',earliest:'Oldest first',search:'Search recordings',close:'Cancel search',openMenu:'Open menu',closeMenu:'Close menu',menuLabel:'JEETOO menu',profile:'Profile',card:'My card',language:'Language',about:'About JEETOO',logout:'Log out',logoutConfirm:'Log out of this demo account?',cancel:'Cancel',confirmLogout:'Log out',brand:'JEETOO',sort:'Sort by'},
- ja:{files:'録音ファイル',latest:'新しい順',earliest:'古い順',search:'録音を検索',close:'検索を閉じる',openMenu:'メニューを開く',closeMenu:'メニューを閉じる',menuLabel:'JEETOO メニュー',profile:'プロフィール',card:'マイカード',language:'言語',about:'JEETOOについて',logout:'ログアウト',logoutConfirm:'デモアカウントからログアウトしますか？',cancel:'キャンセル',confirmLogout:'ログアウト',brand:'JEETOO',sort:'並べ替え'}
+ zh:{files:'录音文件',latest:'最新录音优先',earliest:'最早录音优先',search:'搜索录音标题',close:'取消搜索',openMenu:'打开菜单',closeMenu:'关闭菜单',menuLabel:'JEETOO 菜单',profile:'个人资料',card:'工卡',back:'返回',voiceprint:'声纹',voiceprintNameTitle:'设置发言人名称',voiceprintNameHint:'录音转写时，系统将使用此名称标记你的发言。',voiceprintNameLabel:'发言人名称',voiceprintNamePlaceholder:'请输入名称',voiceprintNext:'下一步',voiceprintClose:'关闭',voiceprintDemoStart:'使用模拟录音继续演示',voiceprintDemoRecording:'模拟录音中（仅用于演示）',voiceprintDemoNotice:'此为模拟音频，不是实际录音。',voiceprintHint:'录入个人声音，帮助 AI 在多人对话中识别您的发言。',voiceprintNotEnrolled:'尚未录入声纹',voiceprintNotEnrolledHint:'录入本人声音后，可用于辅助识别说话人。',voiceprintEnrolled:'本人声纹',voiceprintRecorded:'已录入',voiceprintDate:'录入时间',voiceprintStart:'录入声纹',voiceprintRerecord:'重新录入',voiceprintDelete:'删除声纹',voiceprintDeleteQuestion:'删除声纹？',voiceprintDeletePrompt:'删除后，将无法继续使用该声纹辅助识别本人发言。',voiceprintDeleteConfirm:'确认删除',voiceprintAddTitle:'添加声纹',voiceprintInstructions:'请由本人亲自录制声音，建议在安静的环境下进行。',voiceprintIdle:'点击开始录音',voiceprintRecording:'正在录音',voiceprintPlay:'播放',voiceprintPause:'暂停',voiceprintPlayback:'录音试听',voiceprintReady:'录音完成',voiceprintFailed:'录入失败',voiceprintStop:'结束录音',voiceprintListen:'试听录音',voiceprintRecordAgain:'重新录制',voiceprintSubmit:'确认提交',voiceprintConsentTitle:'声纹信息处理说明',voiceprintConsentDetails:'声纹用于辅助识别本人发言。录入时，系统将处理您提交的声音并提取声纹特征，用于后续本人说话人识别。您可以随时撤回授权并删除声纹。',voiceprintConsentCheck:'我已阅读并同意采集本人声音用于声纹录入',voiceprintConsentRequired:'请先阅读并勾选声纹信息处理授权。',voiceprintServiceUnavailable:'录音已准备好，但当前无法提交声纹。',voiceprintMicUnsupported:'当前环境不支持麦克风录音。',voiceprintMicDenied:'无法使用麦克风，请检查麦克风权限。',voiceprintMicMissing:'未检测到可用麦克风。',voiceprintMicError:'无法开始录音，请检查麦克风后重试。',voiceprintNoAudio:'没有录制到音频，请重新录制。',voiceprintStorage:'保存录音失败，请重新录制。',voiceprintProfileStorage:'保存声纹状态失败，请重试。',voiceprintProcessing:'正在生成声纹',voiceprintProcessingHint:'请稍候，正在处理您的声音信息。',voiceprintAuthorized:'已完成授权',voiceprintRevoke:'撤回授权',voiceprintReadTitle:'请朗读以下内容：',voiceprintReadText:'你好，今天我们主要讨论近期的工作安排和项目进展。\n\n在日常工作中，我们需要记录重要信息，整理会议要点，明确每一项任务的具体内容和完成时间。通过清晰、准确的沟通，让信息传递更加高效，也让每一项工作都有序推进。',hotwords:'热词',hotwordsHint:'添加人名、品牌名及专业术语，帮助 AI 更准确地识别',hotwordsPlaceholder:'输入热词，每行一个',add:'添加',added:'已添加',delete:'删除',emptyHotwordsTitle:'暂无热词',emptyHotwordsHint:'添加热词后，将在这里显示',storageError:'保存失败，请检查本机存储空间',limitReached:'热词数量已达上限',limitPartial:'已添加至 50 个热词',templates:'模版',web:'Jeetoo Web',deviceIdentity:'设备与身份',aiVoice:'AI 语音设置',contentTemplates:'内容与模板',appPreferences:'应用与偏好',accountOther:'账户与其他',switchEnterprise:'切换企业',comingSoon:'功能暂未开放',language:'语言',about:'关于',logout:'退出登录',logoutConfirm:'确认退出当前演示账号？',cancel:'取消',confirmLogout:'确认退出',brand:'JEETOO',sort:'排序方式'},
+ en:{files:'Recordings',latest:'Newest first',earliest:'Oldest first',search:'Search recordings',close:'Cancel search',openMenu:'Open menu',closeMenu:'Close menu',menuLabel:'JEETOO menu',profile:'Profile',card:'My card',back:'Back',voiceprint:'Voiceprint',voiceprintNameTitle:'Set speaker name',voiceprintNameHint:'This name will label your speech in recording transcripts.',voiceprintNameLabel:'Speaker name',voiceprintNamePlaceholder:'Enter a name',voiceprintNext:'Next',voiceprintClose:'Close',voiceprintDemoStart:'Use demo recording',voiceprintDemoRecording:'Demo recording (simulation only)',voiceprintDemoNotice:'This is simulated audio, not an actual recording.',voiceprintHint:'Record your voice to help AI identify your speech in multi-speaker conversations.',voiceprintNotEnrolled:'No voiceprint recorded',voiceprintNotEnrolledHint:'Record your own voice to help identify the speaker.',voiceprintEnrolled:'My voiceprint',voiceprintRecorded:'Recorded',voiceprintDate:'Recorded on',voiceprintStart:'Record voiceprint',voiceprintRerecord:'Record again',voiceprintDelete:'Delete voiceprint',voiceprintDeleteQuestion:'Delete voiceprint?',voiceprintDeletePrompt:'After deletion, this voiceprint can no longer help identify your speech.',voiceprintDeleteConfirm:'Confirm delete',voiceprintAddTitle:'Add voiceprint',voiceprintInstructions:'Please record your own voice in a quiet environment.',voiceprintIdle:'Tap to start recording',voiceprintRecording:'Recording',voiceprintPlay:'Play',voiceprintPause:'Pause',voiceprintPlayback:'Recording preview',voiceprintReady:'Recording complete',voiceprintFailed:'Enrollment failed',voiceprintStop:'Stop recording',voiceprintListen:'Listen to recording',voiceprintRecordAgain:'Record again',voiceprintSubmit:'Submit',voiceprintConsentTitle:'Voiceprint data notice',voiceprintConsentDetails:'Voiceprints help identify your speech. During enrollment, the system processes your submitted audio and extracts voiceprint features for future identification of your speech. You can withdraw consent and delete your voiceprint at any time.',voiceprintConsentCheck:'I have read and agree to record my own voice for voiceprint enrollment',voiceprintConsentRequired:'Read and accept the voiceprint data notice before recording.',voiceprintServiceUnavailable:'The recording is ready, but voiceprint enrollment cannot be submitted right now.',voiceprintMicUnsupported:'Microphone recording is not supported in this environment.',voiceprintMicDenied:'Microphone access is unavailable. Check microphone permissions.',voiceprintMicMissing:'No available microphone was found.',voiceprintMicError:'Could not start recording. Check the microphone and try again.',voiceprintNoAudio:'No audio was recorded. Please record again.',voiceprintStorage:'Could not keep the recording. Please record again.',voiceprintProfileStorage:'Could not save voiceprint status. Please try again.',voiceprintProcessing:'Generating voiceprint',voiceprintProcessingHint:'Please wait while your voice is processed.',voiceprintAuthorized:'Authorization completed',voiceprintRevoke:'Withdraw consent',voiceprintReadTitle:'Please read the following:',voiceprintReadText:'Hello. Today, we will mainly discuss recent work arrangements and project progress.\n\nIn our daily work, we need to record important information, organize meeting notes, and clarify the details and deadlines of each task. Clear and accurate communication helps information flow more efficiently and keeps every task moving forward in an orderly way.',hotwords:'Hot words',hotwordsHint:'Add names, brands, and technical terms to help AI recognize them more accurately',hotwordsPlaceholder:'Enter one hot word per line',add:'Add',added:'Added',delete:'Delete',emptyHotwordsTitle:'No hot words yet',emptyHotwordsHint:'Added hot words will appear here',storageError:'Could not save. Check local storage space.',limitReached:'The hot word limit has been reached',limitPartial:'Added up to 50 hot words',templates:'Templates',web:'Jeetoo Web',deviceIdentity:'Device & Identity',aiVoice:'AI Voice Settings',contentTemplates:'Content & Templates',appPreferences:'App & Preferences',accountOther:'Account & More',switchEnterprise:'Switch enterprise',comingSoon:'This feature is not available yet',language:'Language',about:'About JEETOO',logout:'Log out',logoutConfirm:'Log out of this demo account?',cancel:'Cancel',confirmLogout:'Log out',brand:'JEETOO',sort:'Sort by'},
+ ja:{files:'録音ファイル',latest:'新しい順',earliest:'古い順',search:'録音を検索',close:'検索を閉じる',openMenu:'メニューを開く',closeMenu:'メニューを閉じる',menuLabel:'JEETOO メニュー',profile:'プロフィール',card:'マイカード',back:'戻る',voiceprint:'声紋',voiceprintNameTitle:'話者名を設定',voiceprintNameHint:'録音の文字起こしでは、この名前であなたの発言を表示します。',voiceprintNameLabel:'話者名',voiceprintNamePlaceholder:'名前を入力',voiceprintNext:'次へ',voiceprintClose:'閉じる',voiceprintDemoStart:'デモ録音を使用',voiceprintDemoRecording:'デモ録音中（シミュレーション）',voiceprintDemoNotice:'これは実際の録音ではなく、シミュレーション音声です。',voiceprintHint:'自分の声を登録して、複数人の会話で AI があなたの発言を識別できるようにします。',voiceprintNotEnrolled:'声紋は未登録です',voiceprintNotEnrolledHint:'自分の声を録音すると、話者の識別に役立ちます。',voiceprintEnrolled:'本人の声紋',voiceprintRecorded:'登録済み',voiceprintDate:'登録日時',voiceprintStart:'声紋を録音',voiceprintRerecord:'再録音',voiceprintDelete:'声紋を削除',voiceprintDeleteQuestion:'声紋を削除しますか？',voiceprintDeletePrompt:'削除すると、この声紋を本人の発言識別に使用できなくなります。',voiceprintDeleteConfirm:'削除を確認',voiceprintAddTitle:'声紋を追加',voiceprintInstructions:'静かな環境で、ご本人の声を録音してください。',voiceprintIdle:'タップして録音を開始',voiceprintRecording:'録音中',voiceprintPlay:'再生',voiceprintPause:'一時停止',voiceprintPlayback:'録音を再生',voiceprintReady:'録音完了',voiceprintFailed:'登録に失敗しました',voiceprintStop:'録音を終了',voiceprintListen:'録音を再生',voiceprintRecordAgain:'再録音',voiceprintSubmit:'送信',voiceprintConsentTitle:'声紋情報の取り扱い',voiceprintConsentDetails:'声紋は本人の発言識別を補助するために使用します。登録時に送信された音声を処理して声紋特徴を抽出し、以後の本人識別に使用します。いつでも同意を撤回し、声紋を削除できます。',voiceprintConsentCheck:'内容を確認し、本人の声を声紋登録のために録音することに同意します',voiceprintConsentRequired:'録音前に内容を確認し、声紋情報の取り扱いに同意してください。',voiceprintServiceUnavailable:'録音は準備できましたが、現在声紋登録を送信できません。',voiceprintMicUnsupported:'この環境ではマイク録音に対応していません。',voiceprintMicDenied:'マイクを使用できません。アクセス権限を確認してください。',voiceprintMicMissing:'利用可能なマイクが見つかりません。',voiceprintMicError:'録音を開始できません。マイクを確認して再試行してください。',voiceprintNoAudio:'音声を録音できませんでした。もう一度録音してください。',voiceprintStorage:'録音を保持できませんでした。もう一度録音してください。',voiceprintProfileStorage:'声紋の状態を保存できませんでした。もう一度お試しください。',voiceprintProcessing:'声紋を生成中',voiceprintProcessingHint:'音声を処理しています。しばらくお待ちください。',voiceprintAuthorized:'同意済み',voiceprintRevoke:'同意を撤回',voiceprintReadTitle:'次の文章をお読みください：',voiceprintReadText:'こんにちは。今日は、最近の業務予定とプロジェクトの進捗について話し合います。\n\n日々の業務では、大切な情報を記録し、会議の要点を整理し、それぞれのタスクの内容と期限を明確にする必要があります。明確で正確なコミュニケーションによって情報共有を効率化し、一つひとつの業務を着実に進めることができます。',hotwords:'ホットワード',hotwordsHint:'人名、ブランド名、専門用語を追加すると、AI の認識精度向上に役立ちます',hotwordsPlaceholder:'ホットワードを1行に1つ入力',add:'追加',added:'追加済み',delete:'削除',emptyHotwordsTitle:'ホットワードはありません',emptyHotwordsHint:'追加したホットワードがここに表示されます',storageError:'保存できませんでした。端末の保存容量を確認してください。',limitReached:'ホットワードの上限に達しました',limitPartial:'50件まで追加しました',templates:'テンプレート',web:'Jeetoo Web',deviceIdentity:'デバイスと本人情報',aiVoice:'AI 音声設定',contentTemplates:'コンテンツとテンプレート',appPreferences:'アプリと設定',accountOther:'アカウントとその他',switchEnterprise:'企業を切り替え',comingSoon:'この機能はまだ利用できません',language:'言語',about:'JEETOOについて',logout:'ログアウト',logoutConfirm:'デモアカウントからログアウトしますか？',cancel:'キャンセル',confirmLogout:'ログアウト',brand:'JEETOO',sort:'並べ替え'}
 })[state.profile.language==='English'?'en':state.profile.language==='日本語'?'ja':'zh'];
+const voiceprintStateText=()=>({zh:{requesting:'正在请求麦克风权限',processing:'正在处理录音'},en:{requesting:'Requesting microphone access',processing:'Preparing recording'},ja:{requesting:'マイクのアクセスを確認中',processing:'録音を処理中'}})[state.profile.language==='English'?'en':state.profile.language==='日本語'?'ja':'zh'];
 function groupRecordingsByDate(records,now=new Date()){
  const groups=new Map();
  for(const file of records){
@@ -825,7 +1053,7 @@ function filesView(){
  const cards=groupedCards;
  const transferCards=transferring.map(transferFileCard).join('');
  const activeTransferSummary=`<section class="recording-transfer-summary" aria-label="录音传输进度"><div class="recording-transfer-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg><span>正在传输录音（1/1）</span></div><div class="recording-transfer-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="recording-transfer-footer"><span class="recording-transfer-speed">0.00 KB/s</span><button class="quick-transfer-button" data-action="quick-transfer">${icon('rocket',24,1.8)}<span>快速传输</span></button></div></section>`;
- const toolbar=state.searchOpen?`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><form class="home-search-form" data-action="search-submit" role="search">${icon('search',20,2)}<input id="home-search-input" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.search}" autocomplete="off"><button type="button" data-action="search-close" aria-label="${t.close}">${icon('close',18,2)}</button></form></div>`:`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><div class="home-toolbar-actions"><button class="home-icon-button" data-action="search-open" aria-label="${t.search}">${icon('search',21,2)}</button><button class="device-chip" data-action="menu" aria-expanded="${state.menu}">${icon('device',20,1.7)}<span>${escapeHtml(deviceDisplayName(state.device))}</span><i class="device-online-dot" aria-label="${state.profile.language==='English'?'Connected':state.profile.language==='日本語'?'接続済み':'已连接'}"></i>${icon('down',16,2,state.menu?'chevron-open':'')}</button></div></div>`;
+ const toolbar=state.searchOpen?`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><form class="home-search-form" data-action="search-submit" role="search">${icon('search',20,2)}<input id="home-search-input" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.search}" autocomplete="off"><button type="button" data-action="search-close" aria-label="${t.close}">${icon('close',18,2)}</button></form></div>`:`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><button class="device-chip" data-action="menu" aria-expanded="${state.menu}">${icon('device',20,1.7)}<span>${escapeHtml(deviceDisplayName(state.device))}</span><i class="device-online-dot" aria-label="${state.profile.language==='English'?'Connected':state.profile.language==='日本語'?'接続済み':'已连接'}"></i>${icon('down',16,2,state.menu?'chevron-open':'')}</button><div class="home-toolbar-actions"><button class="home-icon-button" data-action="search-open" aria-label="${t.search}">${icon('search',21,2)}</button></div></div>`;
  const emptyCopy=query?(state.profile.language==='English'?'No matching recordings':state.profile.language==='日本語'?'一致する録音はありません':'没有找到匹配的录音'):(state.profile.language==='English'?'No recordings':state.profile.language==='日本語'?'録音はありません':'暂无录音文件');
  return `<header class="device-section">${toolbar}${state.searchOpen?'':menu}</header><section class="files-section"><div class="files-heading"><div class="sort-wrap"><h1><button class="sort-heading-button" data-action="sort" aria-expanded="${state.sortOpen}"><span>${t.files}</span>${icon('down',17,2.1)}</button></h1>${sort}</div></div><div class="file-list">${activeTransferSummary}${cards}${transferCards||(!cards?`<p class="empty-note" id="file-search-empty">${emptyCopy}</p>`:'')}</div></section>${fileListActionView()}`;
 }
@@ -998,7 +1226,135 @@ function sideMenuView(){
  let dialog='';
  if(state.profileDialog==='logout')dialog=`<div class="side-dialog-backdrop"><section class="side-dialog" role="dialog" aria-modal="true"><h2>${t.logout}</h2><p>${t.logoutConfirm}</p><div class="side-dialog-actions"><button data-action="sidebar-dialog-close">${t.cancel}</button><button class="primary" data-action="profile-logout-confirm">${t.confirmLogout}</button></div></section></div>`;
  if(state.profileDialog==='language')dialog=`<div class="side-dialog-backdrop" data-action="sidebar-dialog-backdrop"><section class="side-dialog" role="dialog" aria-modal="true"><h2>${t.language}</h2><div class="side-language-list">${languageChoices.map(choice=>`<button data-action="profile-choice" data-key="language" data-value="${choice}"><span>${choice}</span>${p.language===choice?icon('check',18,2):''}</button>`).join('')}</div><div class="side-dialog-actions" style="margin-top:16px"><button data-action="sidebar-dialog-close">${t.cancel}</button></div></section></div>`;
- return `<div class="side-menu-root ${state.sidebarClosing?'closing':''}" data-action="sidebar-backdrop"><aside class="side-drawer" aria-label="${t.menuLabel}"><div class="side-drawer-brand"><span>${t.brand}</span><button class="side-drawer-close" data-action="sidebar-close" aria-label="${t.closeMenu}">${icon('close',20,2)}</button></div><button class="side-profile" data-action="profile-edit"><span class="profile-avatar">${p.avatar?`<img src="${p.avatar}" alt="个人头像">`:icon('user',33,1.5)}</span><span class="profile-card-copy"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(state.account.email)}</span></span>${icon('right',20,2,'row-chevron')}</button><nav class="side-menu-items" aria-label="${t.menuLabel}"><button class="side-menu-item" data-action="profile-item" data-value="card">${icon('device',22,1.7)}<span>${t.card}</span>${icon('right',19,1.8,'row-chevron')}</button><button class="side-menu-item" data-action="profile-item" data-value="language">${icon('globe',22,1.7)}<span>${t.language}</span><small>${escapeHtml(p.language)}</small>${icon('right',19,1.8,'row-chevron')}</button><button class="side-menu-item" data-action="profile-item" data-value="about">${icon('info',22,1.7)}<span>${t.about}</span>${icon('right',19,1.8,'row-chevron')}</button></nav><div class="side-menu-footer"><button class="side-logout" data-action="profile-logout">${icon('logout',22,1.7)}<span>${t.logout}</span></button></div>${dialog}</aside></div>`;
+ const row=(id,labelKey,iconName,action='profile-item',extra='')=>`<button class="side-menu-item" data-action="${action}" data-value="${id}">${icon(iconName,22,1.7)}<span>${t[labelKey]}</span>${extra}${icon('right',19,1.8,'row-chevron')}</button>`;
+ const group=(title,rows)=>`<section class="side-menu-group"><h2>${t[title]}</h2>${rows}</section>`;
+ return `<div class="side-menu-root ${state.sidebarClosing?'closing':''}" data-action="sidebar-backdrop"><aside class="side-drawer" aria-label="${t.menuLabel}"><div class="side-drawer-brand"><span>${t.brand}</span><button class="side-drawer-close" data-action="sidebar-close" aria-label="${t.closeMenu}">${icon('close',20,2)}</button></div><button class="side-profile" data-action="profile-edit"><span class="profile-avatar">${p.avatar?`<img src="${p.avatar}" alt="个人头像">`:icon('user',33,1.5)}</span><span class="profile-card-copy"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(state.account.email)}</span></span>${icon('right',20,2,'row-chevron')}</button><nav class="side-menu-items" aria-label="${t.menuLabel}">${group('deviceIdentity',row('card','card','device'))}${group('aiVoice',row('voiceprint','voiceprint','wave')+row('hotwords','hotwords','wave'))}${group('contentTemplates',row('templates','templates','note'))}${group('appPreferences',row('web','web','monitor','profile-placeholder')+row('language','language','globe','profile-item',`<small>${escapeHtml(p.language)}</small>`))}${group('accountOther',row('switch-enterprise','switchEnterprise','robot','profile-placeholder')+row('about','about','info'))}</nav><div class="side-menu-footer"><button class="side-logout" data-action="profile-logout">${icon('logout',22,1.7)}<span>${t.logout}</span></button></div>${dialog}</aside></div>`;
+}
+function hotwordsView(){
+ const t=homeText(),words=readHotwords();
+ return `<section class="hotwords-page"><header class="hotwords-header"><button data-action="hotwords-back" aria-label="${t.back}">${icon('back',24,2)}</button><h1>${t.hotwords}</h1><span></span></header><p class="hotwords-description">${t.hotwordsHint}</p><form class="hotwords-form" id="hotwords-form"><textarea class="hotwords-input" name="words" placeholder="${t.hotwordsPlaceholder}" aria-label="${t.hotwordsPlaceholder}"></textarea><button class="hotwords-add" type="submit">${t.add}</button></form><section class="hotwords-list-section"><div class="hotwords-list-heading"><h2>${t.hotwords}</h2><span class="hotwords-count">${t.added} ${words.length}/${HOTWORDS_LIMIT}</span></div>${words.length?`<div class="hotwords-list">${words.map((word,index)=>`<div class="hotwords-row"><span>${escapeHtml(word)}</span><button class="hotwords-delete" type="button" data-action="hotwords-delete" data-value="${index}" aria-label="${t.delete}: ${escapeHtml(word)}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>`:`<div class="hotwords-empty-state">${icon('wave',32,1.7)}<strong>${t.emptyHotwordsTitle}</strong><span>${t.emptyHotwordsHint}</span></div>`}</section></section>`;
+}
+function voiceprintView(){
+ const t=homeText(),record=state.voiceprintRecord;
+ let card='';
+ if(state.voiceprintStatus==='enrolled'&&record){
+  card=`<section class="voiceprint-card voiceprint-status-card"><span class="voiceprint-symbol">${state.profile.avatar?`<img src="${state.profile.avatar}" alt="">`:icon('user',32,1.7)}</span><h2>${escapeHtml(record.username||state.profile.name||'Awei')}</h2><p class="voiceprint-status-copy">${t.voiceprintRecorded}</p><p class="voiceprint-date">${t.voiceprintDate}：${escapeHtml(formatVoiceprintRecordedAt(record.recordedAt))}</p><button class="voiceprint-primary" data-action="voiceprint-open-name">${t.voiceprintRerecord}</button><button class="voiceprint-secondary" data-action="voiceprint-delete">${t.voiceprintDelete}</button></section>`;
+ }else{
+  card=`<section class="voiceprint-card voiceprint-status-card voiceprint-empty-card"><span class="voiceprint-symbol">${icon('wave',32,1.7)}</span><h2>${t.voiceprintNotEnrolled}</h2><button class="voiceprint-primary" data-action="voiceprint-open-name">${t.voiceprintStart}</button></section>`;
+ }
+ const dialog=state.voiceprintDeleteConfirm?`<div class="confirm-overlay" data-action="voiceprint-delete-backdrop"><section class="confirm-card" role="dialog" aria-modal="true"><h3>${t.voiceprintDeleteQuestion}</h3><p>${t.voiceprintDeletePrompt}</p><div class="dialog-actions"><button data-action="voiceprint-delete-cancel">${t.cancel}</button><button class="danger-confirm" data-action="voiceprint-delete-confirm">${t.voiceprintDeleteConfirm}</button></div></section></div>`:'';
+ return `<section class="voiceprint-page"><header class="voiceprint-header"><button data-action="voiceprint-back" aria-label="${t.back}">${icon('back',24,2)}</button><h1>${t.voiceprint}</h1><span></span></header><p class="voiceprint-description">${t.voiceprintHint}</p>${card}${dialog}</section>`;
+}
+function voiceprintNameView(){
+ const t=homeText(),value=state.voiceprintNameDraft;
+ return `<section class="voiceprint-name-page"><header class="voiceprint-header"><span></span><h1>${t.voiceprintNameTitle}</h1><button class="voiceprint-name-close" data-action="voiceprint-name-close" aria-label="${t.voiceprintClose}">${icon('close',20,2)}</button></header><div class="voiceprint-name-content"><p class="voiceprint-name-description">${t.voiceprintNameHint}</p><label class="voiceprint-name-label" for="voiceprint-speaker-name">${t.voiceprintNameLabel}</label><input class="voiceprint-name-input" id="voiceprint-speaker-name" type="text" maxlength="20" autocomplete="off" value="${escapeHtml(value)}" placeholder="${t.voiceprintNamePlaceholder}"></div><div class="voiceprint-name-footer"><button class="voiceprint-primary voiceprint-name-next" data-action="voiceprint-name-next" ${value.trim()?'':'disabled'}>${t.voiceprintNext}</button></div></section>`;
+}
+function formatVoiceprintRecordedAt(value){const date=new Date(value);return Number.isNaN(date.getTime())?String(value||''):date.toLocaleString(state.profile.language==='English'?'en-US':state.profile.language==='日本語'?'ja-JP':'zh-CN');}
+function formatVoiceprintDuration(seconds){return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
+function clearVoiceprintCapture(resetConsent=false){
+ voiceprintCaptureGeneration++;clearInterval(voiceprintTimer);voiceprintTimer=null;
+ if(voiceprintRecorder){voiceprintRecorder.ondataavailable=null;voiceprintRecorder.onstop=null;voiceprintRecorder.onerror=null;try{if(voiceprintRecorder.state!=='inactive')voiceprintRecorder.stop();}catch{}}
+ voiceprintRecorder=null;voiceprintChunks=[];
+ if(voiceprintStream){voiceprintStream.getTracks().forEach(track=>track.stop());voiceprintStream=null;}
+ const activeAudio=document.getElementById('voiceprint-audio');if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;}
+ if(voiceprintPreviewUrl){URL.revokeObjectURL(voiceprintPreviewUrl);voiceprintPreviewUrl=null;}
+ state.voiceprintBlob=null;state.voiceprintCaptureStatus='idle';state.voiceprintDemoMode=false;state.voiceprintSeconds=0;state.voiceprintPlaybackSeconds=0;state.voiceprintAudioDuration=0;state.voiceprintPlaying=false;state.voiceprintError='';if(resetConsent)state.voiceprintConsent=false;
+}
+function voiceprintCaptureError(error){
+ const t=homeText(),name=error?.name;
+ return name==='NotAllowedError'||name==='SecurityError'?t.voiceprintMicDenied:name==='NotFoundError'?t.voiceprintMicMissing:error?.message||t.voiceprintMicError;
+}
+async function startVoiceprintCapture(){
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder!=='function'){state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintMicUnsupported;render();return;}
+ const generation=++voiceprintCaptureGeneration;state.voiceprintError='';state.voiceprintCaptureStatus='requesting';render();
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(generation!==voiceprintCaptureGeneration||state.voiceprintPage!=='capture'){stream.getTracks().forEach(track=>track.stop());return;}
+  voiceprintStream=stream;voiceprintChunks=[];voiceprintInterrupted=false;state.voiceprintDemoMode=false;
+  stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{if(generation!==voiceprintCaptureGeneration||state.voiceprintCaptureStatus!=='recording')return;voiceprintInterrupted=true;state.voiceprintError=homeText().voiceprintMicError;try{if(voiceprintRecorder?.state==='recording')voiceprintRecorder.stop();}catch{};}));
+  const recorder=new MediaRecorder(stream);voiceprintRecorder=recorder;
+  recorder.ondataavailable=event=>{if(event.data?.size)voiceprintChunks.push(event.data);};
+  recorder.onerror=event=>{if(generation!==voiceprintCaptureGeneration)return;clearInterval(voiceprintTimer);voiceprintTimer=null;stream.getTracks().forEach(track=>track.stop());voiceprintStream=null;voiceprintRecorder=null;state.voiceprintCaptureStatus='failed';state.voiceprintError=event.error?.message||homeText().voiceprintMicError;render();};
+  recorder.onstop=()=>{
+   clearInterval(voiceprintTimer);voiceprintTimer=null;stream.getTracks().forEach(track=>track.stop());
+   if(generation!==voiceprintCaptureGeneration)return;
+   voiceprintRecorder=null;voiceprintStream=null;
+   if(voiceprintInterrupted){voiceprintChunks=[];state.voiceprintCaptureStatus='failed';state.voiceprintSeconds=Math.floor((Date.now()-voiceprintStartedAt)/1000);render();return;}
+   const blob=new Blob(voiceprintChunks,{type:recorder.mimeType||voiceprintChunks[0]?.type||'application/octet-stream'});voiceprintChunks=[];
+   if(!blob.size){state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintNoAudio;render();return;}
+   try{voiceprintPreviewUrl=URL.createObjectURL(blob);state.voiceprintBlob=blob;state.voiceprintCaptureStatus='ready';state.voiceprintError='';}
+   catch{state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintStorage;}
+   render();
+  };
+  recorder.start();voiceprintStartedAt=Date.now();state.voiceprintSeconds=0;state.voiceprintCaptureStatus='recording';render();
+  voiceprintTimer=window.setInterval(()=>{state.voiceprintSeconds=Math.floor((Date.now()-voiceprintStartedAt)/1000);const display=document.getElementById('voiceprint-duration');if(display)display.textContent=formatVoiceprintDuration(state.voiceprintSeconds);},250);
+ }catch(error){
+  if(generation!==voiceprintCaptureGeneration)return;
+  if(voiceprintStream){voiceprintStream.getTracks().forEach(track=>track.stop());voiceprintStream=null;}
+  state.voiceprintCaptureStatus='failed';state.voiceprintError=voiceprintCaptureError(error);render();
+ }
+}
+function makeVoiceprintDemoWav(seconds){
+ const sampleRate=8000,sampleCount=Math.max(sampleRate,Math.floor(sampleRate*seconds)),buffer=new ArrayBuffer(44+sampleCount*2),view=new DataView(buffer);
+ const put=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+ put(0,'RIFF');view.setUint32(4,36+sampleCount*2,true);put(8,'WAVE');put(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);put(36,'data');view.setUint32(40,sampleCount*2,true);
+ for(let i=0;i<sampleCount;i++)view.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*220*i/sampleRate)*700),true);
+ return new Blob([buffer],{type:'audio/wav'});
+}
+function startVoiceprintDemoCapture(){
+ voiceprintCaptureGeneration++;
+ clearInterval(voiceprintTimer);voiceprintChunks=[];state.voiceprintError='';state.voiceprintDemoMode=true;state.voiceprintSeconds=0;state.voiceprintCaptureStatus='recording';voiceprintStartedAt=Date.now();render();
+ voiceprintTimer=window.setInterval(()=>{state.voiceprintSeconds=Math.floor((Date.now()-voiceprintStartedAt)/1000);const display=document.getElementById('voiceprint-duration');if(display)display.textContent=formatVoiceprintDuration(state.voiceprintSeconds);},250);
+}
+function stopVoiceprintCapture(){
+ if(state.voiceprintDemoMode&&state.voiceprintCaptureStatus==='recording'){
+  clearInterval(voiceprintTimer);voiceprintTimer=null;state.voiceprintCaptureStatus='processing';render();
+  state.voiceprintSeconds=Math.max(1,Math.floor((Date.now()-voiceprintStartedAt)/1000));
+  try{const blob=makeVoiceprintDemoWav(state.voiceprintSeconds);voiceprintPreviewUrl=URL.createObjectURL(blob);state.voiceprintBlob=blob;state.voiceprintPlaybackSeconds=0;state.voiceprintAudioDuration=state.voiceprintSeconds;state.voiceprintCaptureStatus='ready';render();}catch{state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintStorage;render();}
+  return;
+ }
+ if(voiceprintRecorder&&voiceprintRecorder.state==='recording'){
+  clearInterval(voiceprintTimer);voiceprintTimer=null;state.voiceprintCaptureStatus='processing';render();
+  try{voiceprintRecorder.stop();}catch(error){state.voiceprintCaptureStatus='failed';state.voiceprintError=error?.message||homeText().voiceprintMicError;render();}
+ }
+}
+function voiceprintCaptureView(){
+ const t=homeText(),status=state.voiceprintCaptureStatus,labels=voiceprintStateText();
+ const readParagraphs=t.voiceprintReadText.split(/\n\s*\n/).map(paragraph=>`<p>${escapeHtml(paragraph)}</p>`).join('');
+ const stateLabel=state.voiceprintDemoMode&&status==='recording'?t.voiceprintDemoRecording:({idle:t.voiceprintIdle,requesting:labels.requesting,recording:t.voiceprintRecording,processing:labels.processing,submitting:t.voiceprintProcessing,ready:t.voiceprintReady,failed:t.voiceprintFailed}[status]||t.voiceprintIdle);
+ const micAction=status==='recording'?'voiceprint-stop':'voiceprint-start';
+ const micLabel=status==='recording'?t.voiceprintStop:t.voiceprintStart;
+ const disabled=status==='requesting'||status==='processing'||status==='submitting'||status==='ready';
+ const micButton=status==='ready'||status==='submitting'?'':`<button class="voiceprint-mic-button" data-action="${micAction}" aria-label="${micLabel}" ${disabled?'disabled':''}>${icon('voice',36,1.8)}</button>`;
+ const audio=state.voiceprintBlob&&voiceprintPreviewUrl?`<div class="voiceprint-player"><audio id="voiceprint-audio" preload="metadata" src="${voiceprintPreviewUrl}" aria-label="${t.voiceprintPlayback}"></audio><button type="button" class="voiceprint-player-toggle" data-action="voiceprint-play-toggle" aria-label="${state.voiceprintPlaying?t.voiceprintPause:t.voiceprintPlay}">${icon(state.voiceprintPlaying?'pause':'play',18,1.8)}</button><input class="voiceprint-player-progress" type="range" min="0" max="${Math.max(1,state.voiceprintAudioDuration)}" step="0.1" value="${Math.min(state.voiceprintPlaybackSeconds,state.voiceprintAudioDuration)}" data-action="voiceprint-seek" aria-label="${t.voiceprintPlayback}"><span class="voiceprint-player-time"><span id="voiceprint-play-current">${formatVoiceprintDuration(state.voiceprintPlaybackSeconds)}</span> / <span id="voiceprint-play-duration">${formatVoiceprintDuration(state.voiceprintAudioDuration||state.voiceprintSeconds)}</span></span></div>`:'';
+ const failure=state.voiceprintError?`<p class="voiceprint-error" role="alert">${escapeHtml(state.voiceprintError)}</p>`:'';
+ const demoAction=status==='failed'||status==='requesting'?`<button class="voiceprint-secondary" data-action="voiceprint-demo-start">${t.voiceprintDemoStart}</button>`:'';
+ const demoNotice=state.voiceprintDemoMode&&status==='ready'?`<p class="voiceprint-error">${t.voiceprintDemoNotice}</p>`:'';
+ const readyActions=status==='ready'?`<button class="voiceprint-secondary" data-action="voiceprint-rerecord">${t.voiceprintRecordAgain}</button><button class="voiceprint-primary" data-action="voiceprint-submit">${t.voiceprintSubmit}</button>`:'';
+ const submitting=status==='submitting'?`<div class="voiceprint-submitting"><span class="voiceprint-spinner" aria-hidden="true"></span><strong>${t.voiceprintProcessing}</strong><span>${t.voiceprintProcessingHint}</span></div>`:'';
+ const wave=status==='recording'?`<div class="voiceprint-live-wave" aria-hidden="true">${Array.from({length:19},(_,i)=>`<i style="--wave-index:${i}"></i>`).join('')}</div>`:'';
+ const duration=`<div class="voiceprint-capture-time" id="voiceprint-duration">${formatVoiceprintDuration(state.voiceprintSeconds)}</div>`;
+ const statusAndDuration=status==='ready'?`<div class="voiceprint-ready-meta"><div class="voiceprint-capture-state" role="status">${stateLabel}</div>${duration}</div>`:`<div class="voiceprint-capture-state" role="status">${stateLabel}</div>${wave}${duration}`;
+ return `<section class="voiceprint-capture-page"><header class="voiceprint-header"><button data-action="voiceprint-back" aria-label="${t.back}">${icon('back',24,2)}</button><h1>${t.voiceprintAddTitle}</h1><span></span></header><section class="voiceprint-reading-prompt">${readParagraphs}</section><section class="voiceprint-card voiceprint-capture-card">${micButton}${statusAndDuration}${audio}${failure}${demoAction}${demoNotice}${readyActions}${submitting}</section></section>`;
+}
+function toggleVoiceprintPlayback(){
+ const audio=document.getElementById('voiceprint-audio');if(!audio)return;
+ if(audio.ended||audio.currentTime>=audio.duration)audio.currentTime=0;
+ if(audio.paused)audio.play().catch(()=>{state.voiceprintPlaying=false;});else audio.pause();
+}
+function bindVoiceprintPlayer(){
+ const audio=document.getElementById('voiceprint-audio');if(!audio)return;
+ const sync=()=>{
+  if(Number.isFinite(audio.duration)&&audio.duration>0){state.voiceprintAudioDuration=audio.duration;state.voiceprintSeconds=Math.round(audio.duration);}
+  state.voiceprintPlaybackSeconds=audio.currentTime||0;state.voiceprintPlaying=!audio.paused&&!audio.ended;
+  const elapsed=document.getElementById('voiceprint-play-current'),total=document.getElementById('voiceprint-play-duration'),range=document.querySelector('.voiceprint-player-progress'),top=document.getElementById('voiceprint-duration'),button=document.querySelector('.voiceprint-player-toggle');
+  if(elapsed)elapsed.textContent=formatVoiceprintDuration(Math.floor(state.voiceprintPlaybackSeconds));
+  if(total)total.textContent=formatVoiceprintDuration(Math.round(state.voiceprintAudioDuration||state.voiceprintSeconds));
+  if(range){range.max=String(Math.max(1,state.voiceprintAudioDuration));range.value=String(Math.min(state.voiceprintPlaybackSeconds,state.voiceprintAudioDuration||0));}
+  if(top)top.textContent=formatVoiceprintDuration(state.voiceprintSeconds);
+  if(button){button.innerHTML=icon(state.voiceprintPlaying?'pause':'play',18,1.8);button.setAttribute('aria-label',state.voiceprintPlaying?homeText().voiceprintPause:homeText().voiceprintPlay);}
+ };
+ audio.addEventListener('loadedmetadata',sync);audio.addEventListener('durationchange',sync);audio.addEventListener('timeupdate',sync);audio.addEventListener('play',sync);audio.addEventListener('pause',sync);audio.addEventListener('ended',sync);sync();
 }
 function accountView(){
  const a=state.account, dialog=state.accountDialog, label={name:'昵称',password:'密码',email:'邮箱',delete:'删除账号'}[dialog]||'';
@@ -1009,11 +1365,40 @@ function accountView(){
  return `<section class="account-page"><header class="account-header"><button data-action="account-back" aria-label="返回">${icon('back',24,2)}</button><h1>个人资料</h1><span></span></header><div class="account-profile-hero"><div class="account-avatar-wrap"><div class="account-avatar">${state.profile.avatar?`<img src="${state.profile.avatar}" alt="个人头像">`:`<span class="avatar-silhouette">${icon('user',58,1.25)}</span>`}</div></div><button class="account-profile-name" data-action="account-profile-edit">${escapeHtml(state.profile.name)}</button></div><section class="account-group"><button class="account-row" data-action="account-edit" data-value="email"><span>邮箱</span><small>${escapeHtml(a.email)}</small>${icon('right',19,1.8)}</button><button class="account-row" data-action="account-edit" data-value="password"><span>修改密码</span>${icon('right',19,1.8)}</button><div class="account-row static"><span>登录方式</span><small>${escapeHtml(a.loginMethod)}</small></div></section><button class="account-delete" data-action="account-edit" data-value="delete">注销账号</button>${dialog?`<div class="sheet-root" data-action="account-backdrop"><section class="bottom-sheet ${dialog==='profile'?'account-profile-edit-sheet':''}" role="dialog" aria-modal="true"><div class="sheet-grabber"></div><div class="sheet-heading"><h2>${title}</h2><button class="icon-button" data-action="account-close" aria-label="关闭">${icon('close',21)}</button></div>${editor}</section></div>`:''}</section>`;
 }
 function badgeEditorView(){return `<section class="badge-editor-page"><iframe title="工卡管理与设计" src="badge-editor.html?feature=personal-badge-crop-v2" allow="clipboard-read; clipboard-write"></iframe></section>`;}
+function recordingTemplateName(file){
+ const template=file?.transcriptionTemplate;
+ if(typeof template==='string'&&template.trim())return template.trim();
+ if(template&&typeof template==='object'&&typeof template.name==='string'&&template.name.trim())return template.name.trim();
+ return '未配置模板';
+}
 function recordingActionsView(){
  if(!state.recordingActionsOpen)return '';
  const file=FILES.find(item=>item.id===state.recordingId);if(!file)return '';
- const rename=state.recordingDialog==='rename';
- return `<div class="sheet-root recording-ops-root" data-action="recording-ops-backdrop"><section class="bottom-sheet recording-ops-sheet" role="dialog" aria-modal="true" aria-label="${rename?'重命名录音':'录音操作'}"><div class="sheet-grabber"></div><div class="sheet-heading"><h2>${rename?'重命名录音':'录音操作'}</h2><button class="icon-button" data-action="recording-ops-close" aria-label="关闭">${icon('close',21)}</button></div>${rename?`<form id="recording-rename-form"><input class="recording-rename-input" name="title" maxlength="80" value="${escapeHtml(state.recordingDraftTitle||file.title)}" aria-label="录音名称" required><div class="recording-rename-actions"><button type="button" data-action="recording-rename-cancel">取消</button><button class="primary" type="submit">保存</button></div></form>`:`<div class="recording-ops-group"><p class="recording-ops-label">分享</p><button class="recording-ops-row" data-action="share-recording-transcript">${icon('note',21,1.8)}<span>复制转写文本</span></button><button class="recording-ops-row" data-action="share-recording-summary">${icon('memory',21,1.8)}<span>复制纪要文本</span></button><button class="recording-ops-row" data-action="share-recording-audio">${icon('voice',21,1.8)}<span>导出录音</span></button></div><div class="recording-ops-group"><p class="recording-ops-label">管理</p><button class="recording-ops-row" data-action="recording-rename">${icon('edit',21,1.8)}<span>重命名录音</span></button><button class="recording-ops-row" data-action="recording-delete">${icon('trash',21,1.8)}<span>删除录音</span></button></div>`}</section>${state.recordingDialog==='delete'?`<div class="confirm-overlay" data-action="recording-delete-backdrop"><section class="confirm-card" role="dialog" aria-modal="true"><h3>删除录音？</h3><p>删除后，这条录音将从文件列表中移除。</p><div class="dialog-actions"><button data-action="recording-delete-cancel">取消</button><button class="danger-confirm" data-action="recording-delete-confirm">删除</button></div></section></div>`:''}</div>`;
+ const mode=state.recordingActionMode||'more',dialog=state.recordingDialog;
+ const title=dialog==='rename'?'重命名':dialog==='speakers'?'命名发言人':dialog?.startsWith('retranscribe-')?'重新转录':mode==='share'?'分享':'录音操作';
+ const heading=`<div class="sheet-grabber"></div><div class="recording-ops-heading"><span class="recording-ops-heading-spacer"></span><h2>${title}</h2><button class="icon-button" data-action="recording-ops-close" aria-label="关闭">${icon('close',19)}</button></div>`;
+ let content='';
+ if(dialog==='edit-transcript'){
+  const segments=transcriptFor(file);
+  const fields=segments.map((segment,index)=>'<label class="recording-transcript-edit-row"><span>'+escapeHtml(formatSegmentTimestamp(segment)||('片段 '+(index+1)))+' · '+escapeHtml(mockSpeakerDisplayName(file,segmentSpeakerId(segment)))+'</span><textarea data-transcript-edit-index="'+index+'" aria-label="编辑逐字稿片段">'+escapeHtml(state.recordingTranscriptDrafts[index]??segment.text??'')+'</textarea></label>').join('');
+  content='<form id="recording-transcript-edit-form"><div class="recording-transcript-edit-list">'+fields+'</div><div class="recording-sheet-actions"><button type="button" data-action="recording-transcript-edit-cancel">取消</button><button type="button" class="primary" data-action="recording-transcript-edit-save">保存</button></div></form>';
+ }else if(dialog==='rename'){
+  content=`<form id="recording-rename-form"><input class="recording-rename-input" name="title" maxlength="80" value="${escapeHtml(state.recordingDraftTitle||file.title)}" aria-label="录音名称" required><div class="recording-sheet-actions"><button type="button" data-action="recording-rename-cancel">取消</button><button class="primary" type="submit">保存</button></div></form>`;
+  }else if(dialog==='retranscribe-settings'){
+  const transcriptMode=state.recordingGenerationMode!=='summary-only';
+  const templateName=recordingTemplateName(file);
+  const templateList=state.recordingTemplateOpen?`<div class="retranscribe-template-list"><p class="retranscribe-template-empty">项目中没有可用的转录模板。</p></div>`:'';
+  content=`<h3 class="retranscribe-section-title">生成内容</h3><div class="retranscribe-mode-list"><button type="button" class="retranscribe-mode-card ${transcriptMode?'selected':''}" data-action="recording-generation-mode" data-value="transcript-summary"><span class="retranscribe-mode-copy"><strong>逐字稿和纪要</strong></span><span class="retranscribe-radio">${transcriptMode?icon('check',12,2.5):''}</span></button><button type="button" class="retranscribe-mode-card ${!transcriptMode?'selected':''}" data-action="recording-generation-mode" data-value="summary-only"><span class="retranscribe-mode-copy"><strong>仅纪要</strong></span><span class="retranscribe-radio">${!transcriptMode?icon('check',12,2.5):''}</span></button></div><h3 class="retranscribe-section-title">转录模板</h3><button type="button" class="retranscribe-template-select" data-action="recording-template-toggle"><span>${escapeHtml(state.recordingSelectedTemplateName||templateName)}</span>${icon('down',18,1.8)}</button>${templateList}<div class="retranscribe-actions"><button type="button" data-action="recording-retranscribe-cancel">取消</button><button type="button" class="primary" data-action="recording-retranscribe-start">开始转录</button></div>`;
+ }else if(dialog==='retranscribe-failed'){
+  content=`<div class="recording-retranscribe-status"><strong>暂时无法开始转录</strong><small>当前项目没有 ASR 和纪要生成接口，也没有原始录音文件；原内容未更改。</small><div class="retranscribe-actions"><button type="button" data-action="recording-retranscribe-cancel">关闭</button><button type="button" class="primary" data-action="recording-retranscribe-retry">重试</button></div></div>`;
+ }else if(mode==='share'){
+  content=`<div class="recording-ops-group"><button class="recording-ops-row" data-action="share-recording-transcript">${icon('copy',21,1.8)}<span>复制转录文本</span></button><button class="recording-ops-row" data-action="share-recording-summary">${icon('copy',21,1.8)}<span>复制纪要文本</span></button><button class="recording-ops-row" data-action="share-recording-audio" ${state.recordingExporting?'disabled':''}>${state.recordingExporting?'<span class="voiceprint-spinner" aria-hidden="true"></span>':icon('download',21,1.8)}<span>${state.recordingExporting?'正在准备导出…':'导出录音'}</span></button></div>`;
+ }else{
+  const operation=(action,glyph,label,danger=false)=>'<button class="recording-ops-row'+(danger?' danger':'')+'" data-action="'+action+'">'+icon(glyph,21,1.8)+'<span>'+label+'</span></button>';
+  content='<div class="recording-ops-group">'+operation('recording-rename','edit','重命名')+operation('recording-edit-content','note','编辑内容')+operation('recording-speakers','userEdit','命名说话人')+operation('recording-retranscribe','refresh','重新生成')+operation('recording-delete','trash','删除',true)+'</div>';
+ }
+ const confirm=dialog==='delete'?`<div class="confirm-overlay" data-action="recording-delete-backdrop"><section class="confirm-card" role="dialog" aria-modal="true"><h3>删除录音？</h3><p>确定删除「${escapeHtml(file.title)}」吗？</p><div class="dialog-actions"><button data-action="recording-delete-cancel">取消</button><button class="danger-confirm" data-action="recording-delete-confirm">确认删除</button></div></section></div>`:'';
+ return `<div class="sheet-root recording-ops-root" data-action="recording-ops-backdrop"><section class="bottom-sheet recording-ops-sheet recording-action-sheet" role="dialog" aria-modal="true" aria-label="${title}">${heading}${content}</section>${confirm}</div>`;
 }
 function photoEntries(fileId){return Array.isArray(state.photos[fileId])?state.photos[fileId]:[];}
 function noteEntries(fileId){return Array.isArray(state.notes[fileId])?state.notes[fileId]:[];}
@@ -1033,6 +1418,37 @@ function attachmentOverlaysView(){
  if(state.previewPhoto!==null){const photo=photos.find(item=>item.id===state.previewPhoto);if(photo)overlays+=`<div class="image-preview" data-action="photo-preview-backdrop"><div class="image-preview-card">${photo.src?`<img class="photo-preview-image" src="${photo.src}" alt="${escapeHtml(photo.name||'附件照片')}">`:`<span>${escapeHtml(photo.name||'附件照片')}</span>`}<button data-action="close-photo" aria-label="关闭">${icon('close',21)}</button></div></div>`;}
  return overlays;
 }
+function realSpeakerEntries(file){
+ const segments=realTranscriptFor(file).filter(segment=>segment&&segment.speaker_id!==undefined&&segment.speaker_id!==null&&String(segment.speaker_id).trim()!==''&&String(segment.text??segment.transcript??'').trim()!=='');
+ return recordingSpeakerEntries(file,segments);
+}
+const MOCK_NAMED_SPEAKERS=[{id:'mock-speaker-1',label:'发言人1',name:'Awei',transcript:'我们今天主要讨论产品的整体规划和下一阶段的工作安排。'},{id:'mock-speaker-2',label:'发言人2',name:'张先生',transcript:'我认为目前最重要的是先明确项目目标和时间节点。'},{id:'mock-speaker-3',label:'发言人3',name:'王女士',transcript:'后续我会整理相关资料，并同步给大家。'}];
+const mockSpeakerNamesStorageKey=(fileId)=>`jeetoo.recording-speaker-demo.v1:${fileId}`;
+function savedMockSpeakerNames(file){try{const value=JSON.parse(localStorage.getItem(mockSpeakerNamesStorageKey(file.id))||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
+function recordingSpeakerPageView(file){
+ const saved=savedMockSpeakerNames(file);
+ const rows=MOCK_NAMED_SPEAKERS.map(({id,label,name})=>{
+  const value=state.recordingSpeakerDrafts[id]??saved[id]??name;
+  return `<article class="recording-speaker-demo-card"><div class="recording-speaker-demo-card-head"><span class="recording-speaker-demo-label">${label}</span></div><input class="recording-speaker-demo-input" type="text" maxlength="40" data-speaker-name-id="${id}" value="${escapeHtml(value)}" aria-label="${label}姓名"><div class="recording-speaker-demo-transcript"><span>${escapeHtml(MOCK_NAMED_SPEAKERS.find(speaker=>speaker.id===id).transcript)}</span><i class="recording-speaker-demo-wave" aria-hidden="true">${icon('wave',19,1.8)}</i></div></article>`;
+ }).join('');
+ return `<div class="recording-speaker-sheet-backdrop" data-action="recording-speaker-backdrop"><section class="recording-speaker-sheet" role="dialog" aria-modal="true" aria-label="命名发言人"><div class="recording-speaker-grabber" aria-hidden="true"></div><header class="recording-speaker-page-header"><button data-action="recording-speaker-back" aria-label="关闭">${icon('close',20,1.9)}</button><h1>命名发言人</h1><button class="speaker-save" data-action="recording-speaker-save" aria-label="保存">${icon('check',20,2.1)}</button></header><div class="recording-speaker-scroll"><p class="recording-speaker-explainer">为发言人命名，让转写更准确，并帮助你区分录音中的不同说话人。</p><div class="recording-speaker-demo-list">${rows}</div></div></section></div>`;
+}
+function recordingAudioSource(file){
+ if(typeof file?.audioUrl==='string'&&file.audioUrl)return file.audioUrl;
+ if(typeof file?.audio_url==='string'&&file.audio_url)return file.audio_url;
+ const original=file?.audioFile;
+ if(typeof original==='string'&&original)return original;
+ if(typeof Blob==='function'&&original instanceof Blob){if(recordingSnippetAudioUrlFileId!==file.id||!recordingSnippetAudioUrl){if(recordingSnippetAudio)releaseRecordingSnippetAudio();recordingSnippetAudioUrl=URL.createObjectURL(original);recordingSnippetAudioUrlFileId=file.id;}return recordingSnippetAudioUrl;}
+ return null;
+}
+function releaseRecordingSnippetAudio(){if(recordingSnippetAudio){recordingSnippetAudio.pause();recordingSnippetAudio.src='';recordingSnippetAudio=null;}if(recordingSnippetAudioUrl){URL.revokeObjectURL(recordingSnippetAudioUrl);recordingSnippetAudioUrl=null;}recordingSnippetAudioFileId=null;recordingSnippetAudioUrlFileId=null;}
+function playRecordingSnippet(file,segmentIndex){
+ const segment=realTranscriptFor(file)[segmentIndex],seconds=segment&&segmentStartSeconds(segment),source=recordingAudioSource(file);
+ if(seconds===null||seconds===undefined){showRecordingToast('该片段没有可用的时间戳');return;}
+ if(!source){showRecordingToast('当前录音没有原始音频，无法定位播放');return;}
+ if(recordingSnippetAudio&&recordingSnippetAudioFileId!==file.id)releaseRecordingSnippetAudio();if(!recordingSnippetAudio){recordingSnippetAudio=new Audio(source);recordingSnippetAudioFileId=file.id;recordingSnippetAudio.addEventListener('timeupdate',()=>{const seconds=recordingSnippetAudio.currentTime||0;if(Math.floor(seconds)!==Math.floor(state.playSeconds)){state.playSeconds=seconds;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();}});recordingSnippetAudio.addEventListener('play',()=>{state.playing=true;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudio.addEventListener('pause',()=>{state.playing=false;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudio.addEventListener('ended',()=>{state.playing=false;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudioFileId=file.id;}
+ clearInterval(playbackTimer);recordingSnippetAudio.currentTime=seconds;state.playSeconds=seconds;state.playing=true;recordingSnippetAudio.play().catch(()=>{state.playing=false;showRecordingToast('无法播放原始录音');});
+}
 function recordingView(){
  const file=FILES.find(item=>item.id===state.recordingId); if(!file)return '';
  const duration=Number(file.duration.split(':').pop())||21, elapsed=Math.min(state.playSeconds,duration), mm=String(Math.floor(elapsed/60)).padStart(2,'0'), ss=String(elapsed%60).padStart(2,'0'), photos=photoEntries(file.id);
@@ -1041,15 +1457,15 @@ function recordingView(){
  let body='';
  if(state.detailTab==='transcript'){
   body=`<div class="transcript-player"><button class="play-button" data-action="recording-play">${icon(state.playing?'pause':'play',20)}</button><div class="transcript-clock">${mm}:${ss}<span> / ${file.duration.slice(3)}</span></div><div class="transcript-wave">${[10,18,13,24,32,22,15,30,39,24,15,29,35,20,13,27,36,21,14,25,32,18,12,29,37,23,15,27].map((v,i)=>`<i style="height:${v}px;${i<Math.floor(elapsed/duration*28)?'background:#17191d':''}"></i>`).join('')}</div><button class="speed-chip" data-action="playback-rate">${state.playbackRate.toFixed(1)}×</button></div>
-  ${transcriptSegments.map(segment=>`<article class="transcript-card"><div class="transcript-meta">${escapeHtml(segment.time)} <span style="color:#c4c6cc">│</span><span class="speaker-chip">${icon('speaker',17,1.8)}${escapeHtml(segment.speaker)}</span></div><p>${escapeHtml(segment.text)}</p></article>`).join('')}`;
+  ${transcriptSegments.map(segment=>`<article class="transcript-card"><div class="transcript-meta">${escapeHtml(formatSegmentTimestamp(segment))} <span style="color:#c4c6cc">│</span><span class="speaker-chip">${icon('speaker',17,1.8)}${escapeHtml(mockSpeakerDisplayName(file,segmentSpeakerId(segment)))}</span></div><p>${escapeHtml(segment.text)}</p></article>`).join('')}`;
  }else if(state.detailTab==='outline'){
-  body=`<div class="outline-tools"><span>2 个节点</span><button data-action="outline-toggle" style="border:0;background:none;color:#16181c;font-size:13px">${state.outlineCollapsed?'展开':'收起'}　⌃</button></div>${state.outlineCollapsed?'':`<div class="outline-timeline"><article class="outline-card"><div class="outline-time">00:00 – 00:10</div><h3>录音产品设计简化</h3><p>说话人 01 提出当前录音产品的设计可以进一步简化，提升易用性与使用体验。</p></article><article class="outline-card"><div class="outline-time">00:10 – 00:21</div><h3>功能精简与聚焦</h3><p>围绕核心使用场景，讨论了功能精简的方向，并确定后续优化重点。</p></article></div>`}`;
+  body=`<div class="outline-tools"><span>2 个节点</span><button data-action="outline-toggle" style="border:0;background:none;color:#16181c;font-size:13px">${state.outlineCollapsed?'展开':'收起'}　⌃</button></div>${state.outlineCollapsed?'':`<div class="outline-timeline"><article class="outline-card"><div class="outline-time">00:00 – 00:10</div><h3>录音产品设计简化</h3><p>${escapeHtml(recordingSpeakerName(file,segmentSpeakerId(transcriptFor(file)[0])||'说话人 01'))} 提出当前录音产品的设计可以进一步简化，提升易用性与使用体验。</p></article><article class="outline-card"><div class="outline-time">00:10 – 00:21</div><h3>功能精简与聚焦</h3><p>围绕核心使用场景，讨论了功能精简的方向，并确定后续优化重点。</p></article></div>`}`;
  }else if(state.detailTab==='summary'){
   body=`<article class="summary-section"><h3>讨论主题</h3><p>${escapeHtml(summary.topic)}</p></article><article class="summary-section"><h3>核心结论</h3><ul>${summary.conclusions.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></article><article class="summary-section"><h3>后续安排</h3><ul>${summary.actions.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></article><article class="summary-section"><h3>Mind map</h3><p>${escapeHtml(summary.mindMap)}</p></article>`;
  }else{
   body=attachmentsTabMarkup(file,photos);
  }
- return `<section class="recording-screen" aria-label="录音详情"><header class="recording-topbar"><button data-action="close-recording" aria-label="返回">${icon('back',25,2.1)}</button><h1 title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h1><button data-action="recording-more" aria-label="录音操作">${icon('more',23,2)}</button></header><nav class="recording-tabs" aria-label="录音内容分类">${tabs}</nav><div class="recording-body">${body}</div><div class="followup-row"><button data-action="recording-ai-shortcut" data-value="summary">${icon('note',18,1.8)} <span>总结一下　→</span></button><button data-action="recording-ai-shortcut" data-value="todo">${icon('sparkle',18,1.8)} <span>有要办的吗　→</span></button><button data-action="recording-ai-shortcut" data-value="analysis">${icon('sparkle',18,1.8)} <span>往深里想想　→</span></button></div>${aiComposerMarkup({variant:'recording',recordingId:file.id})}</section>${recordingActionsView()}${state.toast?`<div class="recording-toast" role="status">${escapeHtml(state.toast)}</div>`:''}`;
+ return `<section class="recording-screen" aria-label="录音详情"><header class="recording-topbar"><button data-action="close-recording" aria-label="返回">${icon('back',25,2.1)}</button><h1 title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h1><div class="recording-topbar-actions"><button data-action="recording-share" aria-label="分享">${icon('share',20,1.8)}</button><button data-action="recording-more" aria-label="更多">${icon('moreHorizontal',21,2)}</button></div></header><nav class="recording-tabs" aria-label="录音内容分类">${tabs}</nav><div class="recording-body">${body}</div><div class="followup-row"><button data-action="recording-ai-shortcut" data-value="summary">${icon('note',18,1.8)} <span>总结一下　→</span></button><button data-action="recording-ai-shortcut" data-value="todo">${icon('sparkle',18,1.8)} <span>有要办的吗　→</span></button><button data-action="recording-ai-shortcut" data-value="analysis">${icon('sparkle',18,1.8)} <span>往深里想想　→</span></button></div>${aiComposerMarkup({variant:'recording',recordingId:file.id})}</section>${recordingActionsView()}${state.recordingSpeakerPage?recordingSpeakerPageView(file):''}${state.toast?`<div class="recording-toast" role="status">${escapeHtml(state.toast)}</div>`:''}`;
 }
 document.addEventListener('click',(e)=>{
  if(!fileLongPressSuppressClick)return;
@@ -1092,27 +1508,31 @@ document.addEventListener('pointermove',(e)=>{if(photoLongPressTimer&&photoLongP
 document.addEventListener('pointerup',()=>{clearTimeout(photoLongPressTimer);photoLongPressTimer=null;if(photoLongPressTriggered){photoLongPressSuppressClick=true;window.setTimeout(()=>{photoLongPressSuppressClick=false;},0);}photoLongPressTriggered=false;photoLongPressId=null;photoLongPressStart=null;});
 document.addEventListener('pointercancel',()=>{clearTimeout(photoLongPressTimer);photoLongPressTimer=null;photoLongPressId=null;photoLongPressStart=null;photoLongPressTriggered=false;photoLongPressSuppressClick=false;});
 document.addEventListener('contextmenu',(e)=>{if(e.target.closest?.('.photo-thumb'))e.preventDefault();});
-function showRecordingToast(message){state.toast=message;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>{state.toast='';render();},1800);}
+function showRecordingToast(message){state.toast=message;clearTimeout(toastTimer);render();toastTimer=window.setTimeout(()=>{state.toast='';render();},1800);}
 function renderRecordingKeepingScroll(){const body=document.querySelector('.recording-body'),top=body?.scrollTop||0;render();const next=document.querySelector('.recording-body');if(next)next.scrollTop=top;}
 function openPhotoPicker(){const picker=document.getElementById('attachment-photo-picker');if(picker){picker.value='';picker.click();}renderModal();}
+async function copyRecordingText(text){
+ if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}
+ const fallback=document.createElement('textarea');fallback.value=text;fallback.setAttribute('readonly','');fallback.style.position='fixed';fallback.style.opacity='0';document.body.append(fallback);fallback.select();const copied=document.execCommand('copy');fallback.remove();if(!copied)throw new Error('clipboard-unavailable');return true;
+}
 async function shareRecording(kind){
  const file=FILES.find(item=>item.id===state.recordingId);if(!file)return;
- const transcript=transcriptFor(file).map(segment=>segment.text).join('\n\n');
- const result=summaryFor(file),summary=[`讨论主题：${result.topic}`,`核心结论：\n${result.conclusions.map(item=>`• ${item}`).join('\n')}`,`后续安排：\n${result.actions.map(item=>`• ${item}`).join('\n')}`,`Mind map：${result.mindMap}`].join('\n\n');
+ if(kind==='transcript'||kind==='summary'){
+  try{
+   const result=summaryFor(file),summary=[`讨论主题\n${result.topic}`,`核心结论\n${result.conclusions.map(item=>`• ${item}`).join('\n')}`,`后续安排\n${result.actions.map(item=>`• ${item}`).join('\n')}`,`Mind map\n${result.mindMap}`].join('\n\n');
+   await copyRecordingText(kind==='transcript'?formatRecordingTranscript(file):summary);showRecordingToast(kind==='transcript'?'已复制转录文本':'已复制纪要文本');
+  }catch{showRecordingToast('复制失败，请检查剪贴板权限');}
+  return;
+ }
+ const original=file.audioFile;
+ const originalFile=typeof File==='function'&&original instanceof File?original:typeof File==='function'&&typeof Blob==='function'&&original instanceof Blob?new File([original],file.audioName||`${file.title}.audio`,{type:original.type||'application/octet-stream'}):null;
+ if(!originalFile){showRecordingToast('当前演示录音没有原始音频文件');return;}
+ state.recordingExporting=true;renderRecordingKeepingScroll();
  try{
-  if(typeof navigator.share==='function'){
-   if(kind==='audio'){
-    const original=file.audioFile;
-    const originalFile=typeof File==='function'&&original instanceof File?original:typeof File==='function'&&typeof Blob==='function'&&original instanceof Blob?new File([original],file.audioName||`${file.title}.audio`,{type:original.type||'application/octet-stream'}):null;
-    if(originalFile){if(!navigator.canShare||navigator.canShare({files:[originalFile]})){await navigator.share({title:file.title,files:[originalFile]});showRecordingToast('已打开系统分享面板');return;}showRecordingToast('当前设备不支持分享音频文件');return;}
-    await navigator.share({title:file.title,text:`录音导出演示：${file.title}。当前 Mock 数据未配置原始音频文件。`});showRecordingToast('已用 Mock 数据模拟导出入口');return;
-   }
-   await navigator.share({title:file.title,text:kind==='transcript'?transcript:summary});showRecordingToast('已打开系统分享面板');return;
-  }
-  if(kind==='audio'){showRecordingToast('当前开发环境没有原始音频资源，已保留 Mock 导出入口');return;}
-  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(kind==='transcript'?transcript:summary);showRecordingToast('当前环境不支持系统分享，文本已复制');return;}
-  showRecordingToast('当前环境不支持系统分享');
- }catch(error){if(error?.name!=='AbortError')showRecordingToast('分享暂不可用，请稍后重试');}
+  if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[originalFile]}))){await navigator.share({title:file.title,files:[originalFile]});showRecordingToast('已打开系统分享面板');return;}
+  const url=URL.createObjectURL(originalFile),anchor=document.createElement('a');anchor.href=url;anchor.download=originalFile.name||file.audioName||`${file.title}.audio`;document.body.append(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);showRecordingToast('已开始导出原始录音');
+ }catch(error){if(error?.name!=='AbortError')showRecordingToast('导出暂不可用，请稍后重试');}
+ finally{state.recordingExporting=false;renderRecordingKeepingScroll();}
 }
 function modal(){
  if(state.recordingId!==null || (!state.addOpen && !state.detail)) return '';
@@ -1136,15 +1556,19 @@ function render(preserveAiScroll=false){
  document.querySelector('.app-shell').classList.toggle('card-editor-open',state.cardEditorOpen);
  document.querySelector('.app-shell').classList.toggle('drawer-open',state.sidebarOpen);
  if(state.sidebarOpen){document.body.classList.add('drawer-open');document.body.style.setProperty('--drawer-scroll-offset',`-${state.sidebarWindowScrollY}px`);}else{document.body.classList.remove('drawer-open');document.body.style.removeProperty('--drawer-scroll-offset');}
- document.getElementById('content').innerHTML=state.cardEditorOpen?badgeEditorView():state.recordingId!==null?recordingView():state.firmwareStage==='updating'||state.firmwareStage==='done'?firmwareFlowView():state.boundSuccess?bindingSuccessView():state.aboutPage?aboutView():state.accountPage?accountView():state.deviceDetail?deviceDetailView():state.tab==='files'?filesView():state.tab==='assistant'?assistantView():profileView();
+ document.getElementById('content').innerHTML=state.cardEditorOpen?badgeEditorView():state.recordingId!==null?recordingView():state.firmwareStage==='updating'||state.firmwareStage==='done'?firmwareFlowView():state.boundSuccess?bindingSuccessView():state.voiceprintPage==='name'?voiceprintNameView():state.voiceprintPage==='capture'?voiceprintCaptureView():state.voiceprintPage==='manage'?voiceprintView():state.hotwordsPage?hotwordsView():state.aboutPage?aboutView():state.accountPage?accountView():state.deviceDetail?deviceDetailView():state.tab==='files'?filesView():state.tab==='assistant'?assistantView():profileView();
+ if(state.voiceprintPage==='capture'&&state.voiceprintCaptureStatus==='ready')bindVoiceprintPlayer();
  if(content){content.scrollTop=state.sidebarOpen?state.sidebarScrollTop:state.restoreSidebarScroll?state.sidebarScrollTop:savedContentScrollTop;state.restoreSidebarScroll=false;}
  if(state.resetWindowScroll){window.scrollTo(0,0);state.resetWindowScroll=false;state.restoreWindowScroll=false;}else if(state.restoreWindowScroll){const y=state.sidebarWindowScrollY;state.restoreWindowScroll=false;requestAnimationFrame(()=>window.scrollTo(0,y));}
  const homeEntry=document.getElementById('home-ai-entry');
- const showHomeEntry=state.tab==='files'&&!recordingOpen&&!state.deviceDetail&&!fullScreenDevice&&!state.aboutPage&&!state.accountPage&&!state.cardEditorOpen;
+ const showHomeEntry=state.tab==='files'&&!recordingOpen&&!state.deviceDetail&&!fullScreenDevice&&!state.aboutPage&&!state.accountPage&&!state.hotwordsPage&&!state.voiceprintPage&&!state.cardEditorOpen;
  if(homeEntry)homeEntry.innerHTML=showHomeEntry?homeAiEntryMarkup():'';
  renderModal();
  if(state.aiFullscreen){const transcript=document.getElementById('ai-full-messages');if(transcript)transcript.scrollTop=savedAiScrollTop===null?transcript.scrollHeight:savedAiScrollTop;}
 }
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.voiceprintPage==='capture'&&state.voiceprintCaptureStatus==='recording'){stopVoiceprintCapture();}});
+window.addEventListener('pagehide',()=>{clearTimeout(voiceprintSubmitTimer);if(state.voiceprintPage==='capture')clearVoiceprintCapture(true);});
 document.addEventListener('focusin',(e)=>{
  const form=e.target.closest?.('#home-ai-form,#recording-ai-form');
  if(!form||state.aiPanelOpen)return;
@@ -1266,9 +1690,10 @@ document.addEventListener('click',(e)=>{
   case 'file-dialog-backdrop':if(e.target===b){state.fileDialog=null;state.fileRenameId=null;state.fileRenameDraft='';}else return;break;
   case 'file-delete-confirm':{const id=state.fileRenameId,index=FILES.findIndex(item=>item.id===id);if(index>=0){FILES.splice(index,1);delete state.notes[id];delete state.photos[id];}state.fileDialog=null;state.fileRenameId=null;state.fileRenameDraft='';render();return;}
   case 'detail-tab':state.detailTab=value;state.voiceActive=false;if(value!=='attachments'){state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;}break;
-  case 'close-recording':state.recordingId=null;state.aiDraft='';state.detail=null;state.playing=false;state.voiceActive=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;clearInterval(playbackTimer);break;
+  case 'close-recording':releaseRecordingSnippetAudio();state.recordingSpeakerPage=false;state.recordingId=null;state.aiDraft='';state.detail=null;state.playing=false;state.voiceActive=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;clearInterval(playbackTimer);break;
   case 'open-recording':state.recordingId=state.detail;state.detailTab='transcript';state.detail=null;break;
-  case 'recording-play':case 'play':state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===(state.recordingId??state.detail));const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);break;
+  case 'recording-play':if(recordingSnippetAudio){if(recordingSnippetAudio.paused)recordingSnippetAudio.play().catch(()=>{});else recordingSnippetAudio.pause();}else{state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.recordingId);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);}break;
+  case 'play':state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.detail);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);break;
   case 'playback-rate':state.playbackRate=state.playbackRate>=2?1:state.playbackRate+.25;if(state.playing){clearInterval(playbackTimer);state.playing=false;}break;
   case 'outline-toggle':state.outlineCollapsed=!state.outlineCollapsed;break;
   case 'voice-toggle':state.voiceActive=!state.voiceActive;showRecordingToast(state.voiceActive?'语音输入演示中…':'已结束语音输入演示');render();return;
@@ -1302,21 +1727,55 @@ document.addEventListener('click',(e)=>{
   case 'photo-delete-cancel':state.photoDeleteId=null;renderModal();return;
   case 'photo-delete-backdrop':if(e.target!==b)return;state.photoDeleteId=null;renderModal();return;
   case 'photo-delete-confirm':{const list=photoEntries(state.recordingId).filter(photo=>photo.id!==state.photoDeleteId);state.photos[state.recordingId]=list;state.photoDeleteId=null;state.photoActionId=null;showRecordingToast('照片已删除');renderRecordingKeepingScroll();return;}
-  case 'recording-more':state.recordingActionsOpen=true;state.recordingDialog=null;state.recordingDraftTitle='';break;
+  case 'recording-share':state.recordingActionMode='share';state.recordingActionsOpen=true;state.recordingDialog=null;break;
+  case 'recording-more':state.recordingActionMode='more';state.recordingActionsOpen=true;state.recordingDialog=null;state.recordingDraftTitle='';break;
   case 'recording-ops-close':state.recordingActionsOpen=false;state.recordingDialog=null;break;
   case 'recording-ops-backdrop':if(e.target===b){state.recordingActionsOpen=false;state.recordingDialog=null;}else return;break;
-  case 'share-recording-transcript':shareRecording('transcript');return;
-  case 'share-recording-summary':shareRecording('summary');return;
+  case 'share-recording-transcript':state.recordingActionsOpen=false;state.recordingDialog=null;shareRecording('transcript');return;
+  case 'share-recording-summary':state.recordingActionsOpen=false;state.recordingDialog=null;shareRecording('summary');return;
   case 'share-recording-audio':shareRecording('audio');return;
+  case 'recording-retranscribe':{const file=FILES.find(item=>item.id===state.recordingId);state.recordingGenerationMode='transcript-summary';state.recordingTemplateOpen=false;state.recordingSelectedTemplateId=null;state.recordingSelectedTemplateName=file?recordingTemplateName(file):null;state.recordingDialog='retranscribe-settings';break;}
+  case 'recording-generation-mode':if(value==='transcript-summary'||value==='summary-only')state.recordingGenerationMode=value;break;
+  case 'recording-template-toggle':state.recordingTemplateOpen=!state.recordingTemplateOpen;break;
+  case 'recording-retranscribe-cancel':case 'recording-retranscribe-backdrop':if(action==='recording-retranscribe-backdrop'&&e.target!==b)return;state.recordingDialog=null;state.recordingTemplateOpen=false;break;
+  case 'recording-retranscribe-start':state.recordingTemplateOpen=false;state.recordingDialog='retranscribe-failed';break;
+  case 'recording-retranscribe-retry':state.recordingTemplateOpen=false;state.recordingDialog='retranscribe-settings';break;
+  case 'recording-edit-content':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingTranscriptDrafts=transcriptFor(file).map(segment=>String(segment.text??segment.transcript??''));state.recordingDialog='edit-transcript';}break;}
+  case 'recording-transcript-edit-cancel':state.recordingDialog=null;state.recordingTranscriptDrafts=[];break;
+  case 'recording-transcript-edit-save':{const file=FILES.find(item=>item.id===state.recordingId);if(!file)return;const segments=transcriptFor(file).map((segment,index)=>({...segment,text:String(state.recordingTranscriptDrafts[index]??segment.text??segment.transcript??'')}));try{localStorage.setItem(recordingTranscriptStorageKey(file.id),JSON.stringify(segments));}catch{showRecordingToast('保存逐字稿失败，请稍后重试');return;}file.transcriptSegments=segments;state.recordingTranscriptDrafts=[];state.recordingDialog=null;state.recordingActionsOpen=false;render();showRecordingToast('逐字稿已保存');return;}
+  case 'recording-speakers':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingSpeakerDrafts={};const saved=savedMockSpeakerNames(file);for(const {id,name} of MOCK_NAMED_SPEAKERS){const value=saved[id];state.recordingSpeakerDrafts[id]=typeof value==='string'?value:name;}state.recordingActionsOpen=false;state.recordingDialog=null;state.recordingSpeakerPage=true;}break;}
+  case 'recording-speaker-back':case 'recording-speaker-backdrop':if(action==='recording-speaker-backdrop'&&e.target!==b)return;state.recordingSpeakerPage=false;state.recordingSpeakerDrafts={};state.recordingSpeakerExpanded={};state.recordingSpeakerExpandedSegments={};break;
+  case 'recording-speaker-save':{const file=FILES.find(item=>item.id===state.recordingId);if(!file)return;const names={};for(const {id,name} of MOCK_NAMED_SPEAKERS){const value=String(state.recordingSpeakerDrafts[id]??'').trim();if(value)names[id]=value;else names[id]=name;}try{localStorage.setItem(mockSpeakerNamesStorageKey(file.id),JSON.stringify(names));state.recordingSpeakerPage=false;state.recordingSpeakerDrafts={};showRecordingToast('发言人名称已保存');}catch{showRecordingToast('保存失败，请稍后重试');}return;}
+  case 'recording-speaker-group-toggle':state.recordingSpeakerExpanded[value]=!state.recordingSpeakerExpanded[value];break;
+  case 'recording-speaker-fragment-toggle':state.recordingSpeakerExpandedSegments[value]=!state.recordingSpeakerExpandedSegments[value];break;
+  case 'recording-speaker-seek':{const file=FILES.find(item=>item.id===state.recordingId);if(file)playRecordingSnippet(file,Number(value));return;}
   case 'recording-rename':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingDraftTitle=file.title;state.recordingDialog='rename';}break;}
   case 'recording-rename-cancel':state.recordingDialog=null;state.recordingDraftTitle='';break;
   case 'recording-delete':state.recordingDialog='delete';break;
   case 'recording-delete-cancel':state.recordingDialog=null;break;
   case 'recording-delete-backdrop':if(e.target===b)state.recordingDialog=null;else return;break;
-  case 'recording-delete-confirm':{const index=FILES.findIndex(item=>item.id===state.recordingId);if(index>=0)FILES.splice(index,1);state.recordingId=null;state.recordingActionsOpen=false;state.recordingDialog=null;state.playing=false;clearInterval(playbackTimer);render();showRecordingToast('录音已删除');return;}
+  case 'recording-delete-confirm':{const id=state.recordingId,index=FILES.findIndex(item=>item.id===id);if(index>=0)FILES.splice(index,1);delete state.notes[id];delete state.photos[id];try{localStorage.removeItem(speakerNamesStorageKey(id));}catch{}state.recordingId=null;state.recordingActionsOpen=false;state.recordingDialog=null;state.playing=false;clearInterval(playbackTimer);render();showRecordingToast('录音已删除');return;}
   case 'tab':if(value==='profile'){openSidebar();return;}state.tab=value;state.deviceDetail=false;state.deviceReturnToProfile=false;state.menu=false;state.sortOpen=false;state.searchOpen=false;state.searchQuery='';aiPanelFromNav=false;aiHistoryOpen=false;aiHistoryDetail=null;state.aiPanelOpen=false;state.aiPanelExpanded=false;if(value==='assistant'){state.aiContext={scope:'all',recordingId:null};state.aiFullscreen=false;state.aiPanelChatMode=false;state.aiPanelHint='';state.aiVoiceActive=false;}break;
   case 'profile-edit':state.sidebarOpen=false;state.sidebarClosing=false;state.accountPage=true;state.profileDialog=null;state.resetWindowScroll=true;break;
-  case 'profile-item':if(value==='card'){state.profileDialog=null;state.sidebarOpen=false;state.cardEditorOpen=true;state.resetWindowScroll=true;}else if(value==='about'){state.profileDialog=null;state.sidebarOpen=false;state.aboutPage=true;state.aboutDetail=null;state.aboutUpdateChecked=false;state.resetWindowScroll=true;}else state.profileDialog=value;break;
+  case 'profile-item':if(value==='card'){state.profileDialog=null;state.sidebarOpen=false;state.cardEditorOpen=true;state.resetWindowScroll=true;}else if(value==='about'){state.profileDialog=null;state.sidebarOpen=false;state.aboutPage=true;state.aboutDetail=null;state.aboutUpdateChecked=false;state.resetWindowScroll=true;}else if(value==='hotwords'){state.profileDialog=null;state.sidebarOpen=false;state.hotwordsPage=true;state.resetWindowScroll=true;}else if(value==='voiceprint'){state.profileDialog=null;state.sidebarOpen=false;state.voiceprintPage='manage';state.resetWindowScroll=true;}else state.profileDialog=value;break;
+  case 'voiceprint-open-name':state.voiceprintOriginalRecord=state.voiceprintRecord;state.voiceprintNameDraft=state.voiceprintRecord?.username||'';state.voiceprintPendingName='';clearVoiceprintCapture(true);state.voiceprintPage='name';state.resetWindowScroll=true;break;
+  case 'voiceprint-name-close':state.voiceprintNameDraft=state.voiceprintOriginalRecord?.username||'';state.voiceprintPendingName='';state.voiceprintConsent=false;state.voiceprintPage='manage';break;
+  case 'voiceprint-name-next':{const name=state.voiceprintNameDraft.trim();if(!name)break;state.voiceprintNameDraft=name;state.voiceprintPendingName=name;state.voiceprintPage='capture';break;}
+  case 'voiceprint-back':if(state.voiceprintPage==='capture'){clearTimeout(voiceprintSubmitTimer);clearVoiceprintCapture(false);state.voiceprintPage='name';}else if(state.voiceprintPage==='name'){state.voiceprintNameDraft=state.voiceprintOriginalRecord?.username||'';state.voiceprintPendingName='';state.voiceprintConsent=false;state.voiceprintPage='manage';}else state.voiceprintPage=null;break;
+  case 'voiceprint-start':startVoiceprintCapture();return;
+  case 'voiceprint-demo-start':startVoiceprintDemoCapture();return;
+  case 'voiceprint-stop':stopVoiceprintCapture();return;
+  case 'voiceprint-rerecord':clearVoiceprintCapture(false);break;
+  case 'voiceprint-revoke':clearVoiceprintCapture(true);break;
+  case 'voiceprint-submit':if(state.voiceprintCaptureStatus!=='ready'||!state.voiceprintBlob?.size){state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintNoAudio;}else if(state.voiceprintCaptureStatus!=='submitting'){state.voiceprintCaptureStatus='submitting';state.voiceprintError='';render();voiceprintSubmitTimer=window.setTimeout(()=>{if(state.voiceprintPage!=='capture'||state.voiceprintCaptureStatus!=='submitting')return;const record={username:state.voiceprintPendingName.trim()||'Awei',recordedAt:new Date().toISOString()};try{saveVoiceprintRecord(record);state.voiceprintRecord=record;state.voiceprintStatus='enrolled';state.voiceprintCaptureStatus='idle';state.voiceprintPage='manage';state.voiceprintNameDraft=record.username;state.voiceprintPendingName='';state.voiceprintOriginalRecord=null;clearVoiceprintCapture(false);render();showRecordingToast(homeText().voiceprintRecorded);}catch(error){state.voiceprintCaptureStatus='failed';state.voiceprintError=homeText().voiceprintProfileStorage;render();}},1500);return;}break;
+  case 'voiceprint-play-toggle':toggleVoiceprintPlayback();return;
+  case 'voiceprint-delete':state.voiceprintDeleteConfirm=true;break;
+  case 'voiceprint-delete-cancel':state.voiceprintDeleteConfirm=false;break;
+  case 'voiceprint-delete-backdrop':if(e.target===b)state.voiceprintDeleteConfirm=false;else return;break;
+  case 'voiceprint-delete-confirm':try{deleteVoiceprintRecord();state.voiceprintRecord=null;state.voiceprintStatus='not-enrolled';state.voiceprintDeleteConfirm=false;render();}catch{state.voiceprintDeleteConfirm=false;showRecordingToast(homeText().voiceprintProfileStorage);}return;
+  case 'hotwords-back':state.hotwordsPage=false;state.restoreWindowScroll=true;break;
+  case 'hotwords-delete':{const result=deleteHotwordAt(Number(value));if(result.status==='error')showRecordingToast(homeText().storageError);break;}
+  case 'profile-placeholder':showRecordingToast(value==='web'?homeText().comingSoon:homeText().comingSoon);break;
   case 'about-back':if(state.aboutDetail)state.aboutDetail=null;else{state.aboutPage=false;state.aboutDetail=null;state.restoreSidebarScroll=true;state.restoreWindowScroll=true;}break;
   case 'about-open-detail':state.aboutDetail=value;break;
   case 'about-check-update':state.aboutUpdateChecked=true;break;
@@ -1367,6 +1826,14 @@ window.addEventListener('message',(e)=>{
  }
 });
 document.addEventListener('submit',(e)=>{
+ if(e.target.id==='hotwords-form'){
+  e.preventDefault();const input=e.target.elements.namedItem('words'),result=addHotwords(input?.value);
+  if(result.status==='error'){showRecordingToast(homeText().storageError);render();return;}
+  if(result.status==='full'){showRecordingToast(homeText().limitReached);render();return;}
+  if(result.status==='partial')showRecordingToast(homeText().limitPartial);
+  if(result.status==='unchanged')return;
+  render();return;
+ }
  if(e.target.matches('[data-ai-composer]')){
   e.preventDefault();const input=e.target.querySelector('.ai-composer-input'),value=String(input?.value||'').trim();if(!value)return;
   if(state.aiPanelLoading)return;
@@ -1386,7 +1853,7 @@ document.addEventListener('submit',(e)=>{
   e.preventDefault();const title=String(new FormData(e.target).get('title')||'').trim(),file=FILES.find(item=>item.id===state.recordingId);if(!title||!file)return;
   file.title=title;state.recordingDraftTitle='';state.recordingDialog=null;state.recordingActionsOpen=false;render();showRecordingToast('录音已重命名');return;
  }
- if(e.target.id==='ai-history-rename-form'){
+  if(e.target.id==='ai-history-rename-form'){
   e.preventDefault();const title=String(new FormData(e.target).get('title')||'').trim();if(!title)return;
   const record=aiHistoryRecords.find(item=>item.id===aiHistoryEditingId);if(record)record.title=title;
   aiHistoryEditingId=null;aiHistoryDialog=null;if(state.tab==='assistant'&&!state.aiPanelOpen)render();else renderModal();return;
@@ -1396,7 +1863,7 @@ document.addEventListener('submit',(e)=>{
  }
  if(e.target.id==='account-edit-form'){
   e.preventDefault();const form=new FormData(e.target),field=String(form.get('field')),value=String(form.get('value')||'').trim();
-  if(field==='name')state.profile.name=value;
+  if(field==='name'){state.profile.name=value;}
   if(field==='email')state.account.email=value;
   if(field==='password')state.account.passwordSet=true;
   state.accountDialog=null;render();return;
@@ -1409,6 +1876,10 @@ document.addEventListener('submit',(e)=>{
  state.messages.push({role:'user',text:value},{role:'assistant',text:'这是前端演示页面。接入 AI 服务后，我就可以结合你的录音文件进行回答。'});render();
 });
 document.addEventListener('input',(e)=>{
+ if(e.target.matches('[data-transcript-edit-index]')){state.recordingTranscriptDrafts[Number(e.target.dataset.transcriptEditIndex)]=e.target.value;return;}
+ if(e.target.matches('[data-speaker-name-id]')){state.recordingSpeakerDrafts[e.target.dataset.speakerNameId]=e.target.value;return;}
+ if(e.target.id==='voiceprint-speaker-name'){state.voiceprintNameDraft=e.target.value;const next=document.querySelector('[data-action="voiceprint-name-next"]');if(next)next.disabled=!e.target.value.trim();return;}
+ if(e.target.matches('[data-speaker-source]')){state.recordingSpeakerDrafts[e.target.dataset.speakerSource]=e.target.value;return;}
  if(e.target.form?.id==='file-rename-form'&&e.target.name==='title')e.target.setCustomValidity('');
  if(e.target.id==='note-editor-text'){state.noteDraft=e.target.value;const save=document.querySelector('[data-action="note-save"]');if(save)save.disabled=!state.noteDraft.trim();}
  if(e.target.matches('.ai-composer-input')){
@@ -1416,11 +1887,19 @@ document.addEventListener('input',(e)=>{
  }
 });
 document.addEventListener('change',async(e)=>{
+ if(e.target.matches('.voiceprint-player-progress')){const audio=document.getElementById('voiceprint-audio');if(audio&&Number.isFinite(Number(e.target.value)))audio.currentTime=Number(e.target.value);return;}
+ if(e.target.id==='voiceprint-consent'){
+  state.voiceprintConsent=e.target.checked;
+  if(!state.voiceprintConsent)clearVoiceprintCapture(false);
+  render();return;
+ }
  if(e.target.id!=='attachment-photo-picker')return;
  const selected=[...(e.target.files||[])],fileId=state.recordingId;if(!selected.length||fileId===null)return;
  const loaded=await Promise.all(selected.map(file=>new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve({id:`photo-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:file.name,src:typeof reader.result==='string'?reader.result:'',createdAt:Date.now()});reader.onerror=()=>resolve(null);reader.readAsDataURL(file);}))) ;
  const photos=photoEntries(fileId);state.photos[fileId]=[...loaded.filter(Boolean),...photos];e.target.value='';showRecordingToast(`${loaded.filter(Boolean).length} 张照片已添加`);renderRecordingKeepingScroll();
 });
+document.addEventListener('pointerdown',(e)=>{const sheet=e.target.closest?.('.recording-action-sheet');if(sheet&&e.isPrimary)recordingSheetStartY={y:e.clientY,sheet};});
+document.addEventListener('pointerup',(e)=>{if(!recordingSheetStartY)return;const {y,sheet}=recordingSheetStartY,delta=e.clientY-y;recordingSheetStartY=null;if(delta>75&&sheet.isConnected&&sheet.scrollTop<=0){state.recordingActionsOpen=false;state.recordingDialog=null;renderRecordingKeepingScroll();}});
 document.addEventListener('pointerdown',(e)=>{
  if(e.target.matches('.ai-composer-input')){
   aiPressTriggered=false;clearTimeout(aiPressTimer);
