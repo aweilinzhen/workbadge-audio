@@ -125,6 +125,27 @@ button:focus-visible, input:focus-visible { outline: 3px solid #969bad; outline-
 .home-search-form input::placeholder {color:#9297A1;}
 .home-search-form button {width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#656870;}
 .files-heading {display:flex;align-items:center;gap:5px;margin:16px 0 8px;}
+.files-heading {justify-content:space-between;}
+.audio-import-trigger {width:42px;height:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#F0F0F1;color:#4B4E55;transition:background-color .15s ease,transform .15s ease;}
+.audio-import-trigger:hover {background:#E7E7E9;}
+.audio-import-trigger:active {background:#DEDEE1;transform:scale(.96);}
+.audio-import-trigger svg {width:20px;height:20px;}
+.audio-import-input {display:none;}
+.audio-import-card {display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid #E8E8EA;border-radius:15px;background:#fff;}
+.audio-import-card-icon {width:35px;height:35px;display:grid;place-items:center;flex:none;border-radius:11px;background:#F2F2F3;color:#50535A;}
+.audio-import-card-icon svg {width:19px;height:19px;}
+.audio-import-card-copy {flex:1;min-width:0;}
+.audio-import-card-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#23252A;font-size:14px;font-weight:550;}
+.audio-import-card-meta {display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:5px;color:#858891;font-size:12px;}
+.audio-import-card-status {display:flex;align-items:center;gap:5px;margin-top:8px;color:#60636A;font-size:12px;}
+.audio-import-card-status strong {margin-left:auto;color:#3E4148;font-size:12px;font-weight:550;}
+.audio-import-progress {height:5px;margin-top:9px;border-radius:99px;background:#E9E9EB;overflow:hidden;}
+.audio-import-progress i {display:block;height:100%;border-radius:inherit;background:#292B30;transition:width .35s ease;}
+.audio-import-card-status.failed {color:#B54747;}
+.audio-import-card-status .spinner {width:13px;height:13px;border:1.5px solid #D8D9DC;border-top-color:#555960;border-radius:50%;animation:spin .8s linear infinite;}
+.audio-import-card-note {margin-top:5px;color:#858891;font-size:12px;line-height:1.45;}
+.audio-import-dismiss {width:32px;height:32px;display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:transparent;color:#8D9096;}
+.audio-import-dismiss:active {background:#F1F1F2;}
 .files-heading h1 {font-size:29px;letter-spacing:-1.15px;font-weight:780;margin:0;line-height:1.25;}
 .sort-wrap {position:relative;}
 .sort-heading-button {display:flex;align-items:center;gap:3px;padding:3px 1px;border:0;background:transparent;color:#171717;text-align:left;}
@@ -983,6 +1004,7 @@ const icons = {
   moreHorizontal: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  fileUp: '<path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/>',
   userEdit: '<path d="M15.5 20H5.8c-1.4 0-2.3-.8-2.3-2.1v-1.2c0-3.4 3.5-5.2 8.5-5.2 1.2 0 2.3.1 3.3.4M12.8 6.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path d="m15 17 4.7-4.7 2 2L17 19l-2.5.5.5-2.5Z"/>',
   more: '<circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
@@ -1048,7 +1070,7 @@ function formatSegmentTimestamp(segment){const ms=segment?.start_ms??segment?.st
 function segmentStartSeconds(segment){for(const key of ['start_ms','startMs'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key])/1000;for(const key of ['start_seconds','startSeconds','start'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key]);const stamp=segment?.timestamp??segment?.time??segment?.start_time??segment?.startTime??segment?.start;if(typeof stamp==='string'){const parts=stamp.split(':').map(Number);if(parts.length===2&&parts.every(Number.isFinite))return parts[0]*60+parts[1];if(parts.length===3&&parts.every(Number.isFinite))return parts[0]*3600+parts[1]*60+parts[2];}return null;}
 function mockSpeakerDisplayName(file,source){const sources=[...new Set(transcriptFor(file).map(segmentSpeakerId).filter(value=>value!==null))],index=sources.indexOf(source);if(index<0)return recordingSpeakerName(file,source);const speaker=MOCK_NAMED_SPEAKERS[index%MOCK_NAMED_SPEAKERS.length],saved=savedMockSpeakerNames(file)[speaker.id];return typeof saved==='string'&&saved.trim()?saved.trim():speaker.name;}
 function formatRecordingTranscript(file){return transcriptFor(file).map(segment=>`${formatSegmentTimestamp(segment)}  ${mockSpeakerDisplayName(file,segmentSpeakerId(segment))}\n${segment.text}`).join('\n\n');}
-const state = {tab:'files', device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, webIntroPage:false, webIntroToast:'', searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingActionMode:'more', recordingDialog:null, recordingDraftTitle:'', recordingSpeakerDrafts:{}, recordingEditOpen:false, recordingEditTab:'transcript', recordingEditDraft:null, recordingEditBaseline:'', recordingEditConfirmLeave:false, recordingExporting:false, recordingGenerationMode:'transcript-summary', recordingTemplateOpen:false, recordingSelectedTemplateId:null, recordingSpeakerPage:false, recordingSpeakerExpanded:{}, recordingSpeakerExpandedSegments:{}, detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, hotwordsPage:false, voiceprintPage:null, voiceprintNameDraft:'', voiceprintPendingName:'', voiceprintStatus:'not-enrolled', voiceprintCaptureStatus:'idle', voiceprintDemoMode:false, voiceprintSeconds:0, voiceprintConsent:false, voiceprintOriginalRecord:null, voiceprintBlob:null, voiceprintError:'', voiceprintRecord:null, voiceprintDeleteConfirm:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
+const state = {tab:'files', audioImports:[], device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, webIntroPage:false, webIntroToast:'', searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingActionMode:'more', recordingDialog:null, recordingDraftTitle:'', recordingSpeakerDrafts:{}, recordingEditOpen:false, recordingEditTab:'transcript', recordingEditDraft:null, recordingEditBaseline:'', recordingEditConfirmLeave:false, recordingExporting:false, recordingGenerationMode:'transcript-summary', recordingTemplateOpen:false, recordingSelectedTemplateId:null, recordingSpeakerPage:false, recordingSpeakerExpanded:{}, recordingSpeakerExpandedSegments:{}, detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, hotwordsPage:false, voiceprintPage:null, voiceprintNameDraft:'', voiceprintPendingName:'', voiceprintStatus:'not-enrolled', voiceprintCaptureStatus:'idle', voiceprintDemoMode:false, voiceprintSeconds:0, voiceprintConsent:false, voiceprintOriginalRecord:null, voiceprintBlob:null, voiceprintError:'', voiceprintRecord:null, voiceprintDeleteConfirm:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
 let aiHistoryOpen=false, aiHistoryDetail=null, aiHistoryNotice='', aiHistoryReturnScrollTop=0, aiPanelFromNav=false;
 const voiceprintStorageKey=()=>`jeetoo.voiceprint.${encodeURIComponent(state.account.email||'demo')}`;
 function readVoiceprintRecord(){try{const raw=localStorage.getItem(voiceprintStorageKey());if(!raw)return null;const value=JSON.parse(raw);return value&&value.recordedAt?value:null;}catch{return null;}}
@@ -1102,6 +1124,69 @@ function groupRecordingsByDate(records,now=new Date()){
   return {...group,heading:offset===0?'今天':offset===1?'昨天':`${group.date.getMonth()+1}月${group.date.getDate()}日`};
  });
 }
+function audioImportText(key){
+ const lang=state.profile.language==='English'?'en':state.profile.language==='日本語'?'ja':'zh';
+ const copy={
+  button:{zh:'导入音频',en:'Import audio',ja:'音声をインポート'},
+  waiting:{zh:'等待导入',en:'Waiting to import',ja:'インポート待ち'},
+  reading:{zh:'正在读取音频信息',en:'Reading audio details',ja:'音声情報を読み込み中'},
+  uploading:{zh:'正在导入音频',en:'Importing audio',ja:'音声をインポート中'},
+  failed:{zh:'导入失败',en:'Import failed',ja:'インポート失敗'},
+  unavailable:{zh:'当前项目未配置音频上传服务，文件尚未导入。',en:'Audio upload is not configured in this project. The file has not been imported.',ja:'このプロジェクトでは音声アップロードが未設定です。ファイルはまだインポートされていません。'},
+  unsupported:{zh:'不支持此音频格式，请选择 MP3、WAV、M4A 或 AAC。',en:'Unsupported audio format. Choose MP3, WAV, M4A, or AAC.',ja:'未対応の形式です。MP3、WAV、M4A、AAC を選択してください。'},
+  unreadable:{zh:'无法读取音频信息，请检查文件是否有效。',en:'Could not read audio details. Check that the file is valid.',ja:'音声情報を読み取れません。ファイルを確認してください。'},
+  duplicate:{zh:'本次选择中包含重复文件。',en:'This file is duplicated in the current selection.',ja:'今回の選択に重複ファイルがあります。'},
+  remove:{zh:'移除',en:'Remove',ja:'削除'},
+  size:{zh:'文件大小',en:'File size',ja:'ファイルサイズ'},
+  duration:{zh:'时长',en:'Duration',ja:'長さ'}
+ };
+ return copy[key]?.[lang]||copy[key]?.zh||'';
+}
+function formatAudioFileSize(bytes){if(!Number.isFinite(bytes)||bytes<0)return '';if(bytes<1024)return `${bytes} B`;if(bytes<1024*1024)return `${(bytes/1024).toFixed(1)} KB`;return `${(bytes/1024/1024).toFixed(1)} MB`;}
+function formatAudioDuration(seconds){if(!Number.isFinite(seconds)||seconds<0)return '';const total=Math.floor(seconds);return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;}
+const audioImportInspectors=new Map();
+function audioImportCard(item){
+ const status=item.status==='reading'?audioImportText('reading'):item.status==='uploading'?audioImportText('uploading'):item.status==='failed'?audioImportText('failed'):audioImportText('waiting');
+ const note=item.note||'';
+ const progress=Math.max(0,Math.min(100,Number(item.progress)||0));
+ return `<article class="audio-import-card" role="status" aria-live="polite"><span class="audio-import-card-icon">${icon('fileUp',19,1.8)}</span><div class="audio-import-card-copy"><div class="audio-import-card-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div><div class="audio-import-card-meta"><span>${escapeHtml(formatAudioFileSize(item.size))}</span>${item.duration?`<span>${audioImportText('duration')} ${escapeHtml(item.duration)}</span>`:''}</div><div class="audio-import-card-status ${item.status==='failed'?'failed':''}">${['reading','uploading'].includes(item.status)?'<i class="spinner" aria-hidden="true"></i>':''}<span>${status}</span>${item.status==='uploading'?`<strong>${progress}%</strong>`:''}</div>${item.status==='uploading'?`<div class="audio-import-progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><i style="width:${progress}%"></i></div>`:''}${note?`<div class="audio-import-card-note">${escapeHtml(note)}</div>`:''}</div><button class="audio-import-dismiss" data-action="audio-import-dismiss" data-value="${item.id}" aria-label="${audioImportText('remove')}">${icon('close',17,1.8)}</button></article>`;
+}
+function inspectAudioFile(file,id){
+ const extension=String(file.name||'').split('.').pop().toLowerCase();
+ const supported=['mp3','wav','m4a','aac'].includes(extension);
+ if(!supported)return Promise.resolve({ok:false,reason:audioImportText('unsupported')});
+ if(!file.size)return Promise.resolve({ok:false,reason:audioImportText('unreadable')});
+ return new Promise(resolve=>{
+  let settled=false;const objectUrl=URL.createObjectURL(file),audio=new Audio();
+  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectUrl);audioImportInspectors.delete(id);resolve(result);};
+  const timer=setTimeout(()=>finish({ok:false,reason:audioImportText('unreadable')}),12000);
+  audio.preload='metadata';audio.onloadedmetadata=()=>finish(Number.isFinite(audio.duration)&&audio.duration>0?{ok:true,duration:formatAudioDuration(audio.duration)}:{ok:false,reason:audioImportText('unreadable')});
+  audio.onerror=()=>finish({ok:false,reason:audioImportText('unreadable')});audioImportInspectors.set(id,()=>finish({cancelled:true}));audio.src=objectUrl;
+ });
+}
+async function queueAudioImportFiles(files){
+ const seen=new Set(state.audioImports.map(item=>item.signature));
+ const items=files.map(file=>({file,item:{id:`audio-import-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,signature:`${file.name}\u0000${file.size}\u0000${file.lastModified}`,name:file.name,size:file.size,status:'reading',duration:'',note:''}}));
+ state.audioImports.unshift(...items.map(entry=>entry.item));
+ for(const {item} of items){if(seen.has(item.signature)){item.status='failed';item.note=audioImportText('duplicate');}else seen.add(item.signature);}
+ render();
+ await Promise.all(items.map(async({file,item})=>{
+  if(item.status==='failed')return;
+  const result=await inspectAudioFile(file,item.id);
+  if(!state.audioImports.some(entry=>entry.id===item.id)||result.cancelled)return;
+  if(!result.ok){item.status='failed';item.note=result.reason;render();return;}
+  item.duration=result.duration;item.status='uploading';item.progress=0;item.note='';render();await runAudioImportProgress(item.id);
+ }));
+}
+// UI-only progress prototype. It does not upload audio or create a recording entry.
+function runAudioImportProgress(id){
+ return new Promise(resolve=>{
+  let timer=null,settled=false;
+  const finish=completed=>{if(settled)return;settled=true;clearTimeout(timer);audioImportInspectors.delete(id);if(completed)state.audioImports=state.audioImports.filter(item=>item.id!==id);render();resolve(completed);};
+  const step=()=>{const item=state.audioImports.find(entry=>entry.id===id);if(!item){finish(false);return;}item.progress=Math.min(100,(Number(item.progress)||0)+8);if(item.progress>=100){finish(true);return;}render();timer=setTimeout(step,400);};
+  audioImportInspectors.set(id,()=>finish(false));timer=setTimeout(step,250);
+ });
+}
 function filesView(){
  const t=homeText(),query=state.searchQuery.trim().toLocaleLowerCase();
  const data = FILES.filter(file=>!file.transfer&&(!query||file.title.toLocaleLowerCase().includes(query))).sort((a,b)=>state.sortMode==='newest'?b.fullDate.localeCompare(a.fullDate):a.fullDate.localeCompare(b.fullDate));
@@ -1114,11 +1199,13 @@ function filesView(){
  const menu = state.menu ? `<div class="device-menu" role="listbox" aria-label="设备列表">${state.devices.map(d=>{const selected=d===state.device, battery=state.batteryLevels[d];return `<button class="device-menu-row ${selected?'current':'offline'}" data-action="select-device" data-value="${escapeHtml(d)}" aria-current="${selected}"><span class="device-row-icon">${icon('device',36,1.7)}</span><span class="device-row-copy"><strong>${escapeHtml(deviceDisplayName(d))}</strong><small>SN: ${serials[d]||'GET26A000000'}</small></span><span class="device-row-status">${selected&&Number.isFinite(battery)?`<span class="battery-level"><svg class="battery-icon" width="17" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M19 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="3" width="12" height="6" rx="1" fill="currentColor"/></svg>${battery}%</span>`:''}${selected?icon('check',19,2,'selected-mark'):icon('right',22,2,'row-chevron')}</span></button>`}).join('')}<button class="device-menu-add" data-action="open-add">${icon('plus',29,2)}<span>添加设备</span></button></div>` : '';
  const sort = state.sortOpen ? `<div class="sort-popover"><button data-action="sort-newest"><span>${t.latest}</span>${state.sortMode==='newest'?icon('check',17):''}</button><button data-action="sort-oldest"><span>${t.earliest}</span>${state.sortMode==='oldest'?icon('check',17):''}</button></div>` : '';
  const cards=groupedCards;
- const transferCards=transferring.map(transferFileCard).join('');
- const activeTransferSummary=`<section class="recording-transfer-summary" aria-label="录音传输进度"><div class="recording-transfer-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg><span>正在传输录音（1/1）</span></div><div class="recording-transfer-progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="recording-transfer-footer"><span class="recording-transfer-speed">0.00 KB/s</span><button class="quick-transfer-button" data-action="quick-transfer">${icon('rocket',24,1.8)}<span>快速传输</span></button></div></section>`;
+ const importInput='<input class="audio-import-input" id="audio-import-picker" type="file" accept=".mp3,.wav,.m4a,.aac,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac" multiple aria-label="选择音频文件">';
+ const importItems=state.audioImports.map(audioImportCard).join('');
+ const audioImportActive=state.audioImports.some(item=>['reading','uploading'].includes(item.status));
+ const transferCards=audioImportActive?'':transferring.map(transferFileCard).join('');
  const toolbar=state.searchOpen?`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><form class="home-search-form" data-action="search-submit" role="search">${icon('search',20,2)}<input id="home-search-input" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.search}" autocomplete="off"><button type="button" data-action="search-close" aria-label="${t.close}">${icon('close',18,2)}</button></form></div>`:`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><button class="device-chip" data-action="menu" aria-expanded="${state.menu}">${icon('device',20,1.7)}<span>${escapeHtml(deviceDisplayName(state.device))}</span><i class="device-online-dot" aria-label="${state.profile.language==='English'?'Connected':state.profile.language==='日本語'?'接続済み':'已连接'}"></i>${icon('down',16,2,state.menu?'chevron-open':'')}</button><div class="home-toolbar-actions"><button class="home-icon-button" data-action="search-open" aria-label="${t.search}">${icon('search',21,2)}</button></div></div>`;
  const emptyCopy=query?(state.profile.language==='English'?'No matching recordings':state.profile.language==='日本語'?'一致する録音はありません':'没有找到匹配的录音'):(state.profile.language==='English'?'No recordings':state.profile.language==='日本語'?'録音はありません':'暂无录音文件');
- return `<header class="device-section">${toolbar}${state.searchOpen?'':menu}</header><section class="files-section"><div class="files-heading"><div class="sort-wrap"><h1><button class="sort-heading-button" data-action="sort" aria-expanded="${state.sortOpen}"><span>${t.files}</span>${icon('down',17,2.1)}</button></h1>${sort}</div></div><div class="file-list">${activeTransferSummary}${cards}${transferCards||(!cards?`<p class="empty-note" id="file-search-empty">${emptyCopy}</p>`:'')}</div></section>${fileListActionView()}`;
+ return `<header class="device-section">${toolbar}${state.searchOpen?'':menu}</header><section class="files-section"><div class="files-heading"><div class="sort-wrap"><h1><button class="sort-heading-button" data-action="sort" aria-expanded="${state.sortOpen}"><span>${t.files}</span>${icon('down',17,2.1)}</button></h1>${sort}</div><button class="audio-import-trigger" data-action="audio-import-open" aria-label="${audioImportText('button')}" title="${audioImportText('button')}">${icon('fileUp',20,1.8)}</button></div>${importInput}<div class="file-list">${importItems}${cards}${transferCards||(!cards&&!importItems?`<p class="empty-note" id="file-search-empty">${emptyCopy}</p>`:'')}</div></section>${fileListActionView()}`;
 }
 const transferModes={
  '4g':{label:'4G',status:'4G 上传中',speed:'128 KB/s',glyph:'signal',description:'通过移动网络上传云端。'},
@@ -1739,6 +1826,8 @@ document.addEventListener('click',(e)=>{
   case 'search-close':state.searchOpen=false;state.searchQuery='';render();return;
   case 'search-submit':e.preventDefault();return;
   case 'menu': state.menu=!state.menu; state.sortOpen=false;break;
+  case 'audio-import-open':{const picker=document.getElementById('audio-import-picker');if(picker){picker.value='';picker.click();}return;}
+  case 'audio-import-dismiss':audioImportInspectors.get(value)?.();state.audioImports=state.audioImports.filter(item=>item.id!==value);render();return;
   case 'select-device': state.menu=false;state.deviceDetailName=value;state.deviceDetail=true;break;
   case 'open-add': state.addOpen=true;state.menu=false;break;
   case 'add-device': if(!state.devices.includes('JEETOO AI Card 02'))state.devices.push('JEETOO AI Card 02');state.batteryLevels['JEETOO AI Card 02']=100;state.addOpen=false;state.menu=true;break;
@@ -1986,6 +2075,9 @@ document.addEventListener('input',(e)=>{
  }
 });
 document.addEventListener('change',async(e)=>{
+ if(e.target.id==='audio-import-picker'){
+  const files=[...(e.target.files||[])];e.target.value='';if(files.length)await queueAudioImportFiles(files);return;
+ }
  if(e.target.matches('.voiceprint-player-progress')){const audio=document.getElementById('voiceprint-audio');if(audio&&Number.isFinite(Number(e.target.value)))audio.currentTime=Number(e.target.value);return;}
  if(e.target.id==='voiceprint-consent'){
   state.voiceprintConsent=e.target.checked;
