@@ -34,6 +34,29 @@ button:focus-visible, input:focus-visible { outline: 3px solid #969bad; outline-
 .app-shell:has(.ai-history-page) > .status-bar {background:#F4F4F5;}
 .app-shell:has(.home-toolbar) {background:#F7F7F9;}
 .main-content:has(.home-toolbar) {padding-left:20px;padding-right:20px;}
+.app-shell:has(.jeetoo-web-page) {height:100dvh;min-height:100dvh;max-height:100dvh;background:#FFFFFF;}
+.app-shell:has(.jeetoo-web-page) > .status-bar {background:#FFFFFF;}
+.main-content:has(.jeetoo-web-page) {position:relative;height:calc(100dvh - 56px);min-height:calc(100dvh - 56px);overflow:hidden;padding:0;}
+.jeetoo-web-page {position:relative;min-height:100%;display:flex;flex-direction:column;padding:0 22px calc(26px + env(safe-area-inset-bottom));background:#FFFFFF;color:#17181A;}
+.jeetoo-web-header {height:66px;flex:none;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;}
+.jeetoo-web-back {width:42px;height:42px;display:grid;place-items:center;border:1px solid #E6E6E8;border-radius:50%;background:#FFFFFF;color:#26272A;}
+.jeetoo-web-header h1 {margin:0;text-align:center;font-size:18px;font-weight:550;letter-spacing:-.15px;}
+.jeetoo-web-content {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(25px,6vh,56px);padding:22px 0;}
+.jeetoo-web-laptop {width:min(100%,385px);display:flex;flex-direction:column;align-items:center;flex:none;}
+.jeetoo-web-laptop-screen {position:relative;width:91%;aspect-ratio:1.68/1;padding:8px 8px 9px;border:5px solid #25262A;border-bottom-width:7px;border-radius:13px 13px 5px 5px;background:#101114;box-shadow:0 4px 14px rgba(17,18,21,.12);}
+.jeetoo-web-camera {position:absolute;top:2px;left:50%;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:#606166;}
+.jeetoo-web-display {width:100%;height:100%;display:grid;place-items:center;border-radius:2px;background:#F7F7F8;}
+.jeetoo-web-display-brand {color:#191A1C;font-size:clamp(19px,5vw,27px);font-weight:760;letter-spacing:-1px;}
+.jeetoo-web-laptop-base {position:relative;width:100%;height:15px;border-radius:2px 2px 8px 8px;background:linear-gradient(180deg,#D5D6D8,#AEB0B3 48%,#D2D3D5 82%,#888A8D);box-shadow:0 6px 9px rgba(0,0,0,.12);}
+.jeetoo-web-laptop-base:before {position:absolute;top:0;left:39%;width:22%;height:3px;border-radius:0 0 5px 5px;background:#909194;content:'';}
+.jeetoo-web-copy {width:min(100%,360px);text-align:center;}
+.jeetoo-web-copy h2 {margin:0 0 14px;color:#151619;font-size:21px;line-height:1.42;font-weight:680;letter-spacing:-.25px;}
+.jeetoo-web-copy p {margin:0;color:#85878E;font-size:15px;line-height:1.8;font-weight:400;}
+.jeetoo-web-footer {flex:none;padding-top:12px;}
+.jeetoo-web-copy-button {width:100%;height:58px;border:0;border-radius:999px;background:#17181A;color:#FFFFFF;font-size:17px;font-weight:600;}
+.jeetoo-web-copy-button:active {background:#303136;}
+.jeetoo-web-toast {position:absolute;z-index:3;top:78px;left:50%;transform:translateX(-50%);padding:9px 15px;border-radius:999px;background:rgba(30,31,35,.92);color:#FFFFFF;font-size:13px;white-space:nowrap;pointer-events:none;}
+@media(max-height:700px){.jeetoo-web-content{gap:24px;padding:10px 0}.jeetoo-web-laptop{width:min(82%,330px)}.jeetoo-web-copy h2{margin-bottom:8px;font-size:19px}.jeetoo-web-copy p{font-size:14px;line-height:1.65}.jeetoo-web-copy-button{height:54px}}
 .main-content:has(.files-section) {height:calc(100dvh - 56px);min-height:0;overflow:visible;padding-bottom:0;}
 .main-content:has(.files-section) .files-section {height:calc(100% - 59px);display:flex;flex-direction:column;overflow:visible;}
 .main-content:has(.files-section) .file-list {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:130px;scrollbar-width:none;}
@@ -680,10 +703,42 @@ body.drawer-open {position:fixed;top:var(--drawer-scroll-offset,0px);left:0;righ
 .recording-speaker-view-all {justify-self:start;margin-top:9px;padding:4px 0;border:0;background:transparent;color:#4C4F55;font-size:13px;font-weight:550;}
 .recording-speaker-empty {margin:42px 10px;color:#898B92;text-align:center;font-size:14px;line-height:1.6;}
 .recording-speaker-page-header button:focus-visible,.recording-speaker-name:focus-visible {outline:2px solid #969bad;outline-offset:2px;}
-.recording-transcript-edit-list {display:grid;gap:11px;max-height:48dvh;overflow-y:auto;padding:1px 1px 5px;}
-.recording-transcript-edit-row {display:grid;gap:6px;color:#73767D;font-size:12px;}
-.recording-transcript-edit-row textarea {width:100%;min-height:76px;resize:vertical;padding:10px 11px;border:1px solid #E2E3E6;border-radius:11px;background:#FAFAFB;color:#333438;font:inherit;font-size:14px;line-height:1.55;}
-.recording-transcript-edit-row textarea:focus {outline:none;border-color:#AEB0B6;}
+.recording-content-editor {position:absolute;inset:56px 0 0;z-index:26;display:flex;flex-direction:column;background:#FFFFFF;color:#292A2D;}
+.recording-content-editor-header {height:58px;flex:none;display:grid;grid-template-columns:42px 1fr 52px;align-items:center;padding:0 15px;border-bottom:1px solid #EEEEF0;}
+.recording-content-editor-header h1 {margin:0;text-align:center;font-size:17px;font-weight:650;}
+.recording-content-editor-header button {height:38px;border:0;background:transparent;color:#333438;}
+.recording-content-editor-header .save {font-size:14px;font-weight:600;}
+.recording-content-editor-tabs {height:48px;flex:none;display:flex;align-items:stretch;gap:24px;padding:0 20px;border-bottom:1px solid #EEEEF0;}
+.recording-content-editor-tabs button {position:relative;padding:0 2px;border:0;background:transparent;color:#85878E;font-size:14px;}
+.recording-content-editor-tabs button.active {color:#171717;font-weight:600;}
+.recording-content-editor-tabs button.active:after {position:absolute;right:0;bottom:0;left:0;height:2px;background:#171717;content:'';}
+.recording-content-editor-body {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px max(18px,env(safe-area-inset-bottom));}
+.recording-content-editor-segments {display:grid;gap:12px;}
+.recording-content-editor-segment {padding:13px 14px;border:1px solid #F0F0F2;border-radius:12px;background:#FFFFFF;}
+.recording-content-editor-segment-label {display:block;margin-bottom:7px;color:#92949B;font-size:13px;font-weight:400;}
+.recording-content-editor-segment textarea {display:block;box-sizing:border-box;width:100%;min-height:6.6em;overflow:hidden;resize:none;padding:0;border:0;border-radius:0;background:transparent;color:#303136;font:inherit;font-size:15px;line-height:1.65;}
+.recording-content-editor-segment textarea:focus {outline:none;}
+.recording-summary-editor {display:grid;gap:12px;}
+.recording-detail-markers {display:grid;}
+.recording-detail-marker {display:grid;grid-template-columns:24px 62px minmax(0,1fr);gap:10px;align-items:center;padding:15px 2px;border-bottom:1px solid #ECEDEF;color:#303136;}
+.recording-detail-marker .recording-marker-flag {justify-content:start;}
+.recording-detail-marker time {color:#858891;font-size:13px;font-variant-numeric:tabular-nums;}
+.recording-detail-marker strong {font-size:15px;font-weight:500;}
+.recording-marker-empty {padding:38px 10px;color:#898B92;text-align:center;font-size:14px;}
+.recording-summary-block {padding:13px 14px;border:1px solid #F0F0F2;border-radius:12px;background:#FFFFFF;}
+.recording-summary-block h3 {margin:0 0 7px;color:#5F626A;font-size:14px;font-weight:600;line-height:1.5;}
+.recording-summary-textarea {display:block;box-sizing:border-box;width:100%;min-height:1.65em;overflow:hidden;resize:none;padding:0;border:0;border-radius:0;background:transparent;color:#303136;font:inherit;font-size:15px;font-weight:400;line-height:1.65;}
+.recording-summary-textarea:focus {outline:none;}
+.recording-summary-list {display:grid;gap:6px;}
+.recording-summary-list-row {display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px;align-items:start;color:#4A4D54;}
+.recording-summary-list-row .bullet {padding-top:1px;font-size:15px;line-height:1.65;}
+.recording-edit-confirm {position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.34);}
+.recording-edit-confirm-card {width:min(100%,330px);padding:20px;border-radius:18px;background:#FFFFFF;box-shadow:0 14px 40px rgba(0,0,0,.16);}
+.recording-edit-confirm-card h2 {margin:0 0 9px;font-size:17px;}
+.recording-edit-confirm-card p {margin:0;color:#6E7178;font-size:14px;line-height:1.5;}
+.recording-edit-confirm-actions {display:flex;gap:9px;margin-top:19px;}
+.recording-edit-confirm-actions button {height:41px;flex:1;border:0;border-radius:11px;background:#F0F0F2;color:#42444A;font-size:14px;}
+.recording-edit-confirm-actions button.danger {background:#171717;color:#FFFFFF;}
 .recording-rename-input:focus {border-color:#AEB0B6;}
 .recording-sheet-actions {position:sticky;bottom:calc(-1 * max(25px,env(safe-area-inset-bottom)));display:flex;gap:10px;margin:14px -21px calc(-1 * max(25px,env(safe-area-inset-bottom)));padding:12px 21px max(25px,env(safe-area-inset-bottom));border-top:1px solid #F0F0F1;background:#FFFFFF;}
 .recording-sheet-actions button {height:43px;flex:1;border:0;border-radius:12px;background:#F0F0F2;color:#44464C;font-size:14px;font-weight:600;}
@@ -919,6 +974,8 @@ const icons = {
   user: '<circle cx="12" cy="6.5" r="4.1"/><path d="M5.2 21.2c-1.4 0-2.3-.9-2.3-2.2v-2.3c0-3.4 3.7-5.3 9.1-5.3s9.1 1.9 9.1 5.3V19c0 1.3-.9 2.2-2.3 2.2H5.2Z"/>',
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
+  flag: '<path d="M5 21V4m0 0c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2m3 0-.8 14H5.8L5 6m4 4v6m6-6v6"/>',
   play: '<path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/>',
   pause: '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
@@ -969,11 +1026,17 @@ const FILES = [
 ];
 const MOCK_TRANSCRIPT_SEGMENTS=[{time:'00:01',speaker:'说话人 01',text:'这周末天气好像不错，我想带家人去海边露营。需要准备帐篷、折叠椅、防潮垫，还有一些吃的喝的。最好周六上午出发，避开中午最热的时候。晚上可以在海边看看日落，第二天睡醒再慢慢回来。'},{time:'00:14',speaker:'说话人 01',text:'我们可以把核心的录音和智能问答保留下来，让操作更清晰，第一次使用也能很快上手。'}];
 const MOCK_RECORDING_SUMMARY={topic:'录音产品设计简化与功能精简，围绕录音和 AI 问答等核心场景，提升产品易用性。',conclusions:['聚焦录音、转写和智能问答等主要能力。','精简低频功能与复杂操作流程，降低使用门槛。','后续围绕核心场景继续优化交互体验。'],actions:['梳理现有功能并确定精简优先级。','进一步完善核心录音与 AI 交互流程。'],mindMap:'核心体验 → 录音记录 → 内容转写 → AI 总结与问答'};
+const recordingContentStorageKey=(fileId)=>'jeetoo.recording-content.v1:'+fileId;
+function readRecordingContent(file){try{const value=JSON.parse(localStorage.getItem(recordingContentStorageKey(file.id))||'null');return value&&typeof value==='object'?value:{};}catch{return {};}}
+function markerTimeSeconds(time){const parts=String(time||'').trim().split(':').map(part=>Number(part)||0);return parts.reduce((total,part)=>total*60+part,0);}
+function sortRecordingMarkers(markers){return [...(Array.isArray(markers)?markers:[])].sort((a,b)=>markerTimeSeconds(a.time)-markerTimeSeconds(b.time));}
+const recordingContentFor=(file)=>{const saved=readRecordingContent(file);return {transcript:saved.transcript||readSavedRecordingTranscript(file)||file.transcriptSegments||MOCK_TRANSCRIPT_SEGMENTS,markers:sortRecordingMarkers(saved.markers||file.markers||[]),summary:saved.summary||file.summary||MOCK_RECORDING_SUMMARY};};
 const recordingTranscriptStorageKey=(fileId)=>'jeetoo.recording-transcript.v1:'+fileId;
 function readSavedRecordingTranscript(file){try{const value=JSON.parse(localStorage.getItem(recordingTranscriptStorageKey(file.id))||'null');return Array.isArray(value)?value:null;}catch{return null;}}
-const transcriptFor=(file)=>readSavedRecordingTranscript(file)||file.transcriptSegments||MOCK_TRANSCRIPT_SEGMENTS;
+const transcriptFor=(file)=>recordingContentFor(file).transcript;
 const realTranscriptFor=(file)=>Array.isArray(file?.transcriptSegments)?file.transcriptSegments:[];
-const summaryFor=(file)=>file.summary||MOCK_RECORDING_SUMMARY;
+const summaryFor=(file)=>recordingContentFor(file).summary;
+const markersFor=(file)=>recordingContentFor(file).markers;
 const speakerNamesStorageKey=(fileId)=>`jeetoo.recording-speakers.v1:${fileId}`;
 function segmentSpeakerId(segment){const id=segment?.speaker_id??segment?.speakerId??segment?.speaker;return id===undefined||id===null||String(id).trim()===''?null:String(id);}
 function recordingSpeakerEntries(file,segments=transcriptFor(file)){
@@ -985,7 +1048,7 @@ function formatSegmentTimestamp(segment){const ms=segment?.start_ms??segment?.st
 function segmentStartSeconds(segment){for(const key of ['start_ms','startMs'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key])/1000;for(const key of ['start_seconds','startSeconds','start'])if(segment?.[key]!==undefined&&segment?.[key]!==null&&segment?.[key]!==''&&Number.isFinite(Number(segment[key])))return Number(segment[key]);const stamp=segment?.timestamp??segment?.time??segment?.start_time??segment?.startTime??segment?.start;if(typeof stamp==='string'){const parts=stamp.split(':').map(Number);if(parts.length===2&&parts.every(Number.isFinite))return parts[0]*60+parts[1];if(parts.length===3&&parts.every(Number.isFinite))return parts[0]*3600+parts[1]*60+parts[2];}return null;}
 function mockSpeakerDisplayName(file,source){const sources=[...new Set(transcriptFor(file).map(segmentSpeakerId).filter(value=>value!==null))],index=sources.indexOf(source);if(index<0)return recordingSpeakerName(file,source);const speaker=MOCK_NAMED_SPEAKERS[index%MOCK_NAMED_SPEAKERS.length],saved=savedMockSpeakerNames(file)[speaker.id];return typeof saved==='string'&&saved.trim()?saved.trim():speaker.name;}
 function formatRecordingTranscript(file){return transcriptFor(file).map(segment=>`${formatSegmentTimestamp(segment)}  ${mockSpeakerDisplayName(file,segmentSpeakerId(segment))}\n${segment.text}`).join('\n\n');}
-const state = {tab:'files', device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingActionMode:'more', recordingDialog:null, recordingDraftTitle:'', recordingSpeakerDrafts:{}, recordingTranscriptDrafts:[], recordingExporting:false, recordingGenerationMode:'transcript-summary', recordingTemplateOpen:false, recordingSelectedTemplateId:null, recordingSpeakerPage:false, recordingSpeakerExpanded:{}, recordingSpeakerExpandedSegments:{}, detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, hotwordsPage:false, voiceprintPage:null, voiceprintNameDraft:'', voiceprintPendingName:'', voiceprintStatus:'not-enrolled', voiceprintCaptureStatus:'idle', voiceprintDemoMode:false, voiceprintSeconds:0, voiceprintConsent:false, voiceprintOriginalRecord:null, voiceprintBlob:null, voiceprintError:'', voiceprintRecord:null, voiceprintDeleteConfirm:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
+const state = {tab:'files', device:'JEETOO Pro', deviceDetailName:null, devices:['JEETOO Pro','JEETOO AI Card','JEETOO AI Card 02'], batteryLevels:{'JEETOO Pro':100,'JEETOO AI Card':86}, menu:false, sidebarOpen:false, sidebarClosing:false, sidebarScrollTop:0, sidebarWindowScrollY:0, restoreSidebarScroll:false, resetWindowScroll:false, restoreWindowScroll:false, webIntroPage:false, webIntroToast:'', searchOpen:false, searchQuery:'', sortOpen:false, sortMode:'newest', fileMenu:null, fileDialog:null, fileRenameId:null, fileRenameDraft:'', transferModalId:null, detail:null, recordingId:null, recordingActionsOpen:false, recordingActionMode:'more', recordingDialog:null, recordingDraftTitle:'', recordingSpeakerDrafts:{}, recordingEditOpen:false, recordingEditTab:'transcript', recordingEditDraft:null, recordingEditBaseline:'', recordingEditConfirmLeave:false, recordingExporting:false, recordingGenerationMode:'transcript-summary', recordingTemplateOpen:false, recordingSelectedTemplateId:null, recordingSpeakerPage:false, recordingSpeakerExpanded:{}, recordingSpeakerExpandedSegments:{}, detailTab:'transcript', deviceDetail:false, deviceReturnToProfile:false, accountPage:false, hotwordsPage:false, voiceprintPage:null, voiceprintNameDraft:'', voiceprintPendingName:'', voiceprintStatus:'not-enrolled', voiceprintCaptureStatus:'idle', voiceprintDemoMode:false, voiceprintSeconds:0, voiceprintConsent:false, voiceprintOriginalRecord:null, voiceprintBlob:null, voiceprintError:'', voiceprintRecord:null, voiceprintDeleteConfirm:false, aboutPage:false, aboutDetail:null, aboutUpdateChecked:false, cardEditorOpen:false, accountDialog:null, account:{email:'aweilinzheng@gmail.com',passwordSet:false,loginMethod:'通过 Google 登录'}, deviceSettings:{nfc:true,sleep:'30 分钟',firmware:'2.0.0',battery:100,storage:'12/58 GB'}, profile:{name:'Sophia Chen',role:'产品经理',avatar:null,language:'简体中文',transcriptionLanguage:'中文',noiseReduction:true,notifications:false}, profileDialog:null, firmwareStage:'idle',firmwareProgress:0,deviceDialog:null, unbindMode:'disconnect', deviceConfirm:false, recordingConfirm:null, addOpen:false, playing:false, playSeconds:0, playbackRate:1, voiceActive:false, aiPanelOpen:false, aiFullscreen:false, aiPanelExpanded:false, aiPanelChatMode:false, aiPanelLoading:false, aiPanelMessages:[], aiDraft:'', aiPanelHint:'', aiVoiceActive:false, aiContext:{scope:'all',recordingId:null}, aiMoreOpen:false, aiInsight:null, aiInsightLoading:false, aiInsightResult:null, noteEditorOpen:false, noteEditingId:null, noteDraft:'', noteMenuId:null, noteDeleteId:null, notes:{}, photos:{}, photoActionId:null, photoDeleteId:null, previewPhoto:null, toast:'', outlineCollapsed:false, messages:[{role:'user',text:'你好你好你好你好你好你好你好。'},{role:'assistant',text:'你好呀，连着说了好几遍，是在测试输入，还是现在心情特别好？\n\n我看到你选中的录音了，这段内容比较短。我可以帮你整理重点、提取待办，也可以直接聊其他事情。'}]};
 let aiHistoryOpen=false, aiHistoryDetail=null, aiHistoryNotice='', aiHistoryReturnScrollTop=0, aiPanelFromNav=false;
 const voiceprintStorageKey=()=>`jeetoo.voiceprint.${encodeURIComponent(state.account.email||'demo')}`;
 function readVoiceprintRecord(){try{const raw=localStorage.getItem(voiceprintStorageKey());if(!raw)return null;const value=JSON.parse(raw);return value&&value.recordedAt?value:null;}catch{return null;}}
@@ -995,7 +1058,7 @@ state.voiceprintRecord=readVoiceprintRecord();state.voiceprintStatus=state.voice
 
 let aiHistoryRecords=[{id:'share',title:'分享你的快乐',summary:'这条笔记里就一句「这是想法」，别的没写。不过你说「…',dialogue:['这是想法','这条笔记里就一句「这是想法」，别的没写。不过你说起来时很开心，要不要多讲讲当时想到的事情？']},{id:'today',title:'今天想聊点啥',summary:'你好呀，我在。今天想聊点什么？',dialogue:['你好呀，我在。今天想聊点什么？','我想聊聊这周末的安排。']}];
 let aiHistoryMenuId=null, aiHistoryDialog=null, aiHistoryEditingId=null, aiHistorySearchOpen=false;
-let playbackTimer=null, toastTimer=null, firmwareTimer=null, aiPressTimer=null, aiPressTriggered=false, aiDragStart=null, aiInsightTimer=null, aiPanelTimer=null, sidebarCloseTimer=null, recordingSnippetAudio=null, recordingSnippetAudioUrl=null, recordingSnippetAudioFileId=null, recordingSnippetAudioUrlFileId=null;
+let playbackTimer=null, toastTimer=null, webIntroToastTimer=null, firmwareTimer=null, aiPressTimer=null, aiPressTriggered=false, aiDragStart=null, aiInsightTimer=null, aiPanelTimer=null, sidebarCloseTimer=null, recordingSnippetAudio=null, recordingSnippetAudioUrl=null, recordingSnippetAudioFileId=null, recordingSnippetAudioUrlFileId=null;
 let voiceprintStream=null,voiceprintRecorder=null,voiceprintChunks=[],voiceprintTimer=null,voiceprintSubmitTimer=null,voiceprintStartedAt=0,voiceprintPreviewUrl=null,voiceprintCaptureGeneration=0,voiceprintInterrupted=false;
 let fileLongPressTimer=null,fileLongPressTarget=null,fileLongPressOrigin=null,fileLongPressTriggered=false,fileLongPressSuppressClick=false,recordingSheetStartY=null;
 let photoLongPressTimer=null,photoLongPressId=null,photoLongPressStart=null,photoLongPressTriggered=false,photoLongPressSuppressClick=false;
@@ -1219,6 +1282,23 @@ function profileView(){
  }else if(dialog==='card') dialogContent=`<p class="hardware-dialog-copy">当前设备：${escapeHtml(deviceDisplayName(state.device))}</p><button class="attachment-button" data-action="profile-open-device">查看工卡详情</button>`;
  return `<section class="secondary-page profile-page"><h1>个人中心</h1><div class="profile-card" role="button" tabindex="0" data-action="profile-edit"><span class="profile-avatar">${p.avatar?`<img src="${p.avatar}" alt="个人头像">`:icon('user',43,1.55)}</span><span class="profile-card-copy"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(state.account.email)}</span></span>${icon('right',21,2,'row-chevron')}</div><section class="profile-settings-card"><button class="profile-setting-row" data-action="profile-item" data-value="card">${icon('device',24)}<span>工卡</span>${icon('right',20,2,'row-chevron')}</button><button class="profile-setting-row" data-action="profile-item" data-value="language">${icon('globe',24)}<span>语言</span><small>${escapeHtml(p.language)}</small>${icon('right',20,2,'row-chevron')}</button><button class="profile-setting-row" data-action="profile-item" data-value="about">${icon('info',24)}<span>关于</span>${icon('right',20,2,'row-chevron')}</button></section><button class="profile-logout" data-action="profile-logout">${icon('logout',24)}<span>退出登录</span></button>${dialog?`<div class="sheet-root" data-action="profile-backdrop"><section class="bottom-sheet profile-dialog" role="dialog" aria-modal="true"><div class="sheet-grabber"></div><div class="sheet-heading"><h2>${title}</h2><button class="icon-button" data-action="profile-close" aria-label="关闭">${icon('close',21)}</button></div>${dialogContent}</section></div>`:''}</section>`;
 }
+function jeetooWebView(){
+ return `<section class="jeetoo-web-page" aria-label="Jeetoo Web 介绍">
+  <header class="jeetoo-web-header"><button class="jeetoo-web-back" data-action="web-intro-back" aria-label="返回">${icon('back',23,2)}</button><h1>Jeetoo Web</h1><span></span></header>
+  <main class="jeetoo-web-content">
+   <div class="jeetoo-web-laptop" role="img" aria-label="Jeetoo 笔记本电脑展示图"><div class="jeetoo-web-laptop-screen"><i class="jeetoo-web-camera"></i><div class="jeetoo-web-display"><span class="jeetoo-web-display-brand">JEETOO</span></div></div><div class="jeetoo-web-laptop-base"></div></div>
+   <div class="jeetoo-web-copy"><h2>让工作记录管理更高效</h2><p>在电脑上查看和管理录音、逐字稿与 AI 纪要，轻松整理重要信息，让记录、编辑和后续工作更加高效。</p></div>
+  </main>
+  <footer class="jeetoo-web-footer"><button class="jeetoo-web-copy-button" data-action="web-copy-link">复制链接</button></footer>
+  ${state.webIntroToast?`<div class="jeetoo-web-toast" role="status">${escapeHtml(state.webIntroToast)}</div>`:''}
+ </section>`;
+}
+function configuredJeetooWebUrl(){
+ const value=window.JEETOO_WEB_URL||window.__JEETOO_CONFIG__?.webUrl||document.querySelector('meta[name="jeetoo-web-url"]')?.content;
+ if(typeof value!=='string'||!value.trim())return '';
+ try{const url=new URL(value.trim());return url.protocol==='https:'||url.protocol==='http:'?url.href:'';}catch{return '';}
+}
+function showWebIntroToast(message){state.webIntroToast=message;clearTimeout(webIntroToastTimer);render();webIntroToastTimer=window.setTimeout(()=>{state.webIntroToast='';render();},1800);}
 function sideMenuView(){
  if(!state.sidebarOpen)return '';
  const p=state.profile,t=homeText(),isEnglish=state.profile.language==='English',isJapanese=state.profile.language==='日本語';
@@ -1228,7 +1308,7 @@ function sideMenuView(){
  if(state.profileDialog==='language')dialog=`<div class="side-dialog-backdrop" data-action="sidebar-dialog-backdrop"><section class="side-dialog" role="dialog" aria-modal="true"><h2>${t.language}</h2><div class="side-language-list">${languageChoices.map(choice=>`<button data-action="profile-choice" data-key="language" data-value="${choice}"><span>${choice}</span>${p.language===choice?icon('check',18,2):''}</button>`).join('')}</div><div class="side-dialog-actions" style="margin-top:16px"><button data-action="sidebar-dialog-close">${t.cancel}</button></div></section></div>`;
  const row=(id,labelKey,iconName,action='profile-item',extra='')=>`<button class="side-menu-item" data-action="${action}" data-value="${id}">${icon(iconName,22,1.7)}<span>${t[labelKey]}</span>${extra}${icon('right',19,1.8,'row-chevron')}</button>`;
  const group=(title,rows)=>`<section class="side-menu-group"><h2>${t[title]}</h2>${rows}</section>`;
- return `<div class="side-menu-root ${state.sidebarClosing?'closing':''}" data-action="sidebar-backdrop"><aside class="side-drawer" aria-label="${t.menuLabel}"><div class="side-drawer-brand"><span>${t.brand}</span><button class="side-drawer-close" data-action="sidebar-close" aria-label="${t.closeMenu}">${icon('close',20,2)}</button></div><button class="side-profile" data-action="profile-edit"><span class="profile-avatar">${p.avatar?`<img src="${p.avatar}" alt="个人头像">`:icon('user',33,1.5)}</span><span class="profile-card-copy"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(state.account.email)}</span></span>${icon('right',20,2,'row-chevron')}</button><nav class="side-menu-items" aria-label="${t.menuLabel}">${group('deviceIdentity',row('card','card','device'))}${group('aiVoice',row('voiceprint','voiceprint','wave')+row('hotwords','hotwords','wave'))}${group('contentTemplates',row('templates','templates','note'))}${group('appPreferences',row('web','web','monitor','profile-placeholder')+row('language','language','globe','profile-item',`<small>${escapeHtml(p.language)}</small>`))}${group('accountOther',row('switch-enterprise','switchEnterprise','robot','profile-placeholder')+row('about','about','info'))}</nav><div class="side-menu-footer"><button class="side-logout" data-action="profile-logout">${icon('logout',22,1.7)}<span>${t.logout}</span></button></div>${dialog}</aside></div>`;
+ return `<div class="side-menu-root ${state.sidebarClosing?'closing':''}" data-action="sidebar-backdrop"><aside class="side-drawer" aria-label="${t.menuLabel}"><div class="side-drawer-brand"><span>${t.brand}</span><button class="side-drawer-close" data-action="sidebar-close" aria-label="${t.closeMenu}">${icon('close',20,2)}</button></div><button class="side-profile" data-action="profile-edit"><span class="profile-avatar">${p.avatar?`<img src="${p.avatar}" alt="个人头像">`:icon('user',33,1.5)}</span><span class="profile-card-copy"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(state.account.email)}</span></span>${icon('right',20,2,'row-chevron')}</button><nav class="side-menu-items" aria-label="${t.menuLabel}">${group('deviceIdentity',row('card','card','device'))}${group('aiVoice',row('voiceprint','voiceprint','wave')+row('hotwords','hotwords','wave'))}${group('contentTemplates',row('templates','templates','note'))}${group('appPreferences',row('web','web','monitor','web-intro-open')+row('language','language','globe','profile-item',`<small>${escapeHtml(p.language)}</small>`))}${group('accountOther',row('switch-enterprise','switchEnterprise','robot','profile-placeholder')+row('about','about','info'))}</nav><div class="side-menu-footer"><button class="side-logout" data-action="profile-logout">${icon('logout',22,1.7)}<span>${t.logout}</span></button></div>${dialog}</aside></div>`;
 }
 function hotwordsView(){
  const t=homeText(),words=readHotwords();
@@ -1378,11 +1458,7 @@ function recordingActionsView(){
  const title=dialog==='rename'?'重命名':dialog==='speakers'?'命名发言人':dialog?.startsWith('retranscribe-')?'重新转录':mode==='share'?'分享':'录音操作';
  const heading=`<div class="sheet-grabber"></div><div class="recording-ops-heading"><span class="recording-ops-heading-spacer"></span><h2>${title}</h2><button class="icon-button" data-action="recording-ops-close" aria-label="关闭">${icon('close',19)}</button></div>`;
  let content='';
- if(dialog==='edit-transcript'){
-  const segments=transcriptFor(file);
-  const fields=segments.map((segment,index)=>'<label class="recording-transcript-edit-row"><span>'+escapeHtml(formatSegmentTimestamp(segment)||('片段 '+(index+1)))+' · '+escapeHtml(mockSpeakerDisplayName(file,segmentSpeakerId(segment)))+'</span><textarea data-transcript-edit-index="'+index+'" aria-label="编辑逐字稿片段">'+escapeHtml(state.recordingTranscriptDrafts[index]??segment.text??'')+'</textarea></label>').join('');
-  content='<form id="recording-transcript-edit-form"><div class="recording-transcript-edit-list">'+fields+'</div><div class="recording-sheet-actions"><button type="button" data-action="recording-transcript-edit-cancel">取消</button><button type="button" class="primary" data-action="recording-transcript-edit-save">保存</button></div></form>';
- }else if(dialog==='rename'){
+ if(dialog==='rename'){
   content=`<form id="recording-rename-form"><input class="recording-rename-input" name="title" maxlength="80" value="${escapeHtml(state.recordingDraftTitle||file.title)}" aria-label="录音名称" required><div class="recording-sheet-actions"><button type="button" data-action="recording-rename-cancel">取消</button><button class="primary" type="submit">保存</button></div></form>`;
   }else if(dialog==='retranscribe-settings'){
   const transcriptMode=state.recordingGenerationMode!=='summary-only';
@@ -1449,17 +1525,33 @@ function playRecordingSnippet(file,segmentIndex){
  if(recordingSnippetAudio&&recordingSnippetAudioFileId!==file.id)releaseRecordingSnippetAudio();if(!recordingSnippetAudio){recordingSnippetAudio=new Audio(source);recordingSnippetAudioFileId=file.id;recordingSnippetAudio.addEventListener('timeupdate',()=>{const seconds=recordingSnippetAudio.currentTime||0;if(Math.floor(seconds)!==Math.floor(state.playSeconds)){state.playSeconds=seconds;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();}});recordingSnippetAudio.addEventListener('play',()=>{state.playing=true;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudio.addEventListener('pause',()=>{state.playing=false;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudio.addEventListener('ended',()=>{state.playing=false;if(!state.recordingSpeakerPage)renderRecordingKeepingScroll();});recordingSnippetAudioFileId=file.id;}
  clearInterval(playbackTimer);recordingSnippetAudio.currentTime=seconds;state.playSeconds=seconds;state.playing=true;recordingSnippetAudio.play().catch(()=>{state.playing=false;showRecordingToast('无法播放原始录音');});
 }
+function recordingContentEditorDirty(){return JSON.stringify(state.recordingEditDraft)!==state.recordingEditBaseline;}
+function resizeRecordingEditorTextarea(textarea){if(!textarea)return;textarea.style.height='auto';textarea.style.height=Math.max(textarea.scrollHeight,parseFloat(getComputedStyle(textarea).minHeight)||0)+'px';}
+function recordingContentEditorView(file){
+ const draft=state.recordingEditDraft||{transcript:[],summary:{}};
+ const tabs=[['transcript','逐字稿'],['summary','纪要']].map(([id,label])=>'<button class="'+(state.recordingEditTab===id?'active':'')+'" data-action="recording-edit-tab" data-value="'+id+'">'+label+'</button>').join('');
+ let body='';
+ if(state.recordingEditTab==='transcript'){
+  body='<div class="recording-content-editor-segments">'+draft.transcript.map((segment,index)=>'<article class="recording-content-editor-segment"><span class="recording-content-editor-segment-label">'+escapeHtml(formatSegmentTimestamp(segment)||('片段 '+(index+1)))+' · '+escapeHtml(mockSpeakerDisplayName(file,segmentSpeakerId(segment)))+'</span><textarea class="recording-transcript-textarea" data-recording-edit-kind="transcript" data-recording-edit-index="'+index+'" aria-label="编辑逐字稿">'+escapeHtml(segment.text??'')+'</textarea></article>').join('')+'</div>';
+ }else{
+  const summary=draft.summary||{},field=(label,key,value)=>'<section class="recording-summary-block"><h3>'+label+'</h3><textarea class="recording-summary-textarea" data-recording-edit-autosize data-recording-edit-kind="summary" data-recording-edit-key="'+key+'" aria-label="'+label+'">'+escapeHtml(value||'')+'</textarea></section>',list=(label,key,values)=>'<section class="recording-summary-block"><h3>'+label+'</h3><div class="recording-summary-list">'+values.map((value,index)=>'<label class="recording-summary-list-row"><span class="bullet">•</span><textarea class="recording-summary-textarea" data-recording-edit-autosize data-recording-edit-kind="summary-list" data-recording-edit-key="'+key+'" data-recording-edit-index="'+index+'" aria-label="'+label+' '+(index+1)+'">'+escapeHtml(value)+'</textarea></label>').join('')+'</div></section>';
+  body='<div class="recording-summary-editor">'+field('讨论主题','topic',summary.topic)+list('核心结论','conclusions',summary.conclusions||[])+list('后续安排','actions',summary.actions||[])+field('Mind map','mindMap',summary.mindMap)+'</div>';
+ }
+ const confirm=state.recordingEditConfirmLeave?'<div class="recording-edit-confirm"><section class="recording-edit-confirm-card" role="dialog" aria-modal="true"><h2>放弃修改？</h2><p>有尚未保存的内容，确定返回并放弃修改吗？</p><div class="recording-edit-confirm-actions"><button data-action="recording-edit-keep">继续编辑</button><button class="danger" data-action="recording-edit-discard">放弃修改</button></div></section></div>':'';
+ return '<section class="recording-content-editor"><header class="recording-content-editor-header"><button data-action="recording-edit-back" aria-label="返回">'+icon('back',24,2)+'</button><h1>编辑内容</h1><button class="save" data-action="recording-edit-save">保存</button></header><nav class="recording-content-editor-tabs">'+tabs+'</nav><div class="recording-content-editor-body">'+body+'</div>'+confirm+'</section>';
+}
 function recordingView(){
  const file=FILES.find(item=>item.id===state.recordingId); if(!file)return '';
+ if(state.recordingEditOpen)return recordingContentEditorView(file);
  const duration=Number(file.duration.split(':').pop())||21, elapsed=Math.min(state.playSeconds,duration), mm=String(Math.floor(elapsed/60)).padStart(2,'0'), ss=String(elapsed%60).padStart(2,'0'), photos=photoEntries(file.id);
- const transcriptSegments=transcriptFor(file),summary=summaryFor(file);
- const tabs=[['transcript','逐字稿'],['outline','大纲'],['summary','纪要'],['attachments','附件']].map(([id,title])=>`<button class="${state.detailTab===id?'active':''}" data-action="detail-tab" data-value="${id}">${title}</button>`).join('');
+ const transcriptSegments=transcriptFor(file),summary=summaryFor(file),markers=markersFor(file);
+ const tabs=[['transcript','逐字稿'],['markers','标记'],['summary','纪要'],['attachments','附件']].map(([id,title])=>`<button class="${state.detailTab===id?'active':''}" data-action="detail-tab" data-value="${id}">${title}</button>`).join('');
  let body='';
  if(state.detailTab==='transcript'){
   body=`<div class="transcript-player"><button class="play-button" data-action="recording-play">${icon(state.playing?'pause':'play',20)}</button><div class="transcript-clock">${mm}:${ss}<span> / ${file.duration.slice(3)}</span></div><div class="transcript-wave">${[10,18,13,24,32,22,15,30,39,24,15,29,35,20,13,27,36,21,14,25,32,18,12,29,37,23,15,27].map((v,i)=>`<i style="height:${v}px;${i<Math.floor(elapsed/duration*28)?'background:#17191d':''}"></i>`).join('')}</div><button class="speed-chip" data-action="playback-rate">${state.playbackRate.toFixed(1)}×</button></div>
   ${transcriptSegments.map(segment=>`<article class="transcript-card"><div class="transcript-meta">${escapeHtml(formatSegmentTimestamp(segment))} <span style="color:#c4c6cc">│</span><span class="speaker-chip">${icon('speaker',17,1.8)}${escapeHtml(mockSpeakerDisplayName(file,segmentSpeakerId(segment)))}</span></div><p>${escapeHtml(segment.text)}</p></article>`).join('')}`;
- }else if(state.detailTab==='outline'){
-  body=`<div class="outline-tools"><span>2 个节点</span><button data-action="outline-toggle" style="border:0;background:none;color:#16181c;font-size:13px">${state.outlineCollapsed?'展开':'收起'}　⌃</button></div>${state.outlineCollapsed?'':`<div class="outline-timeline"><article class="outline-card"><div class="outline-time">00:00 – 00:10</div><h3>录音产品设计简化</h3><p>${escapeHtml(recordingSpeakerName(file,segmentSpeakerId(transcriptFor(file)[0])||'说话人 01'))} 提出当前录音产品的设计可以进一步简化，提升易用性与使用体验。</p></article><article class="outline-card"><div class="outline-time">00:10 – 00:21</div><h3>功能精简与聚焦</h3><p>围绕核心使用场景，讨论了功能精简的方向，并确定后续优化重点。</p></article></div>`}`;
+ }else if(state.detailTab==='markers'){
+  body='<div class="recording-detail-markers">'+(markers.length?markers.map(marker=>'<article class="recording-detail-marker"><span class="recording-marker-flag">'+icon('flag',19,1.9)+'</span><time>'+escapeHtml(marker.time||'')+'</time><strong>'+escapeHtml(marker.title||'')+'</strong></article>').join(''):'<div class="recording-marker-empty">暂无标记</div>')+'</div>';
  }else if(state.detailTab==='summary'){
   body=`<article class="summary-section"><h3>讨论主题</h3><p>${escapeHtml(summary.topic)}</p></article><article class="summary-section"><h3>核心结论</h3><ul>${summary.conclusions.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></article><article class="summary-section"><h3>后续安排</h3><ul>${summary.actions.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></article><article class="summary-section"><h3>Mind map</h3><p>${escapeHtml(summary.mindMap)}</p></article>`;
  }else{
@@ -1556,12 +1648,13 @@ function render(preserveAiScroll=false){
  document.querySelector('.app-shell').classList.toggle('card-editor-open',state.cardEditorOpen);
  document.querySelector('.app-shell').classList.toggle('drawer-open',state.sidebarOpen);
  if(state.sidebarOpen){document.body.classList.add('drawer-open');document.body.style.setProperty('--drawer-scroll-offset',`-${state.sidebarWindowScrollY}px`);}else{document.body.classList.remove('drawer-open');document.body.style.removeProperty('--drawer-scroll-offset');}
- document.getElementById('content').innerHTML=state.cardEditorOpen?badgeEditorView():state.recordingId!==null?recordingView():state.firmwareStage==='updating'||state.firmwareStage==='done'?firmwareFlowView():state.boundSuccess?bindingSuccessView():state.voiceprintPage==='name'?voiceprintNameView():state.voiceprintPage==='capture'?voiceprintCaptureView():state.voiceprintPage==='manage'?voiceprintView():state.hotwordsPage?hotwordsView():state.aboutPage?aboutView():state.accountPage?accountView():state.deviceDetail?deviceDetailView():state.tab==='files'?filesView():state.tab==='assistant'?assistantView():profileView();
+ document.getElementById('content').innerHTML=state.webIntroPage?jeetooWebView():state.cardEditorOpen?badgeEditorView():state.recordingId!==null?recordingView():state.firmwareStage==='updating'||state.firmwareStage==='done'?firmwareFlowView():state.boundSuccess?bindingSuccessView():state.voiceprintPage==='name'?voiceprintNameView():state.voiceprintPage==='capture'?voiceprintCaptureView():state.voiceprintPage==='manage'?voiceprintView():state.hotwordsPage?hotwordsView():state.aboutPage?aboutView():state.accountPage?accountView():state.deviceDetail?deviceDetailView():state.tab==='files'?filesView():state.tab==='assistant'?assistantView():profileView();
+ if(state.recordingEditOpen)document.querySelectorAll('.recording-content-editor [data-recording-edit-autosize],.recording-content-editor .recording-transcript-textarea').forEach(resizeRecordingEditorTextarea);
  if(state.voiceprintPage==='capture'&&state.voiceprintCaptureStatus==='ready')bindVoiceprintPlayer();
  if(content){content.scrollTop=state.sidebarOpen?state.sidebarScrollTop:state.restoreSidebarScroll?state.sidebarScrollTop:savedContentScrollTop;state.restoreSidebarScroll=false;}
  if(state.resetWindowScroll){window.scrollTo(0,0);state.resetWindowScroll=false;state.restoreWindowScroll=false;}else if(state.restoreWindowScroll){const y=state.sidebarWindowScrollY;state.restoreWindowScroll=false;requestAnimationFrame(()=>window.scrollTo(0,y));}
  const homeEntry=document.getElementById('home-ai-entry');
- const showHomeEntry=state.tab==='files'&&!recordingOpen&&!state.deviceDetail&&!fullScreenDevice&&!state.aboutPage&&!state.accountPage&&!state.hotwordsPage&&!state.voiceprintPage&&!state.cardEditorOpen;
+ const showHomeEntry=state.tab==='files'&&!recordingOpen&&!state.deviceDetail&&!fullScreenDevice&&!state.aboutPage&&!state.accountPage&&!state.hotwordsPage&&!state.voiceprintPage&&!state.cardEditorOpen&&!state.webIntroPage;
  if(homeEntry)homeEntry.innerHTML=showHomeEntry?homeAiEntryMarkup():'';
  renderModal();
  if(state.aiFullscreen){const transcript=document.getElementById('ai-full-messages');if(transcript)transcript.scrollTop=savedAiScrollTop===null?transcript.scrollHeight:savedAiScrollTop;}
@@ -1690,7 +1783,7 @@ document.addEventListener('click',(e)=>{
   case 'file-dialog-backdrop':if(e.target===b){state.fileDialog=null;state.fileRenameId=null;state.fileRenameDraft='';}else return;break;
   case 'file-delete-confirm':{const id=state.fileRenameId,index=FILES.findIndex(item=>item.id===id);if(index>=0){FILES.splice(index,1);delete state.notes[id];delete state.photos[id];}state.fileDialog=null;state.fileRenameId=null;state.fileRenameDraft='';render();return;}
   case 'detail-tab':state.detailTab=value;state.voiceActive=false;if(value!=='attachments'){state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;}break;
-  case 'close-recording':releaseRecordingSnippetAudio();state.recordingSpeakerPage=false;state.recordingId=null;state.aiDraft='';state.detail=null;state.playing=false;state.voiceActive=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;clearInterval(playbackTimer);break;
+  case 'close-recording':releaseRecordingSnippetAudio();state.recordingSpeakerPage=false;state.recordingEditOpen=false;state.recordingEditDraft=null;state.recordingEditConfirmLeave=false;state.recordingId=null;state.aiDraft='';state.detail=null;state.playing=false;state.voiceActive=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;clearInterval(playbackTimer);break;
   case 'open-recording':state.recordingId=state.detail;state.detailTab='transcript';state.detail=null;break;
   case 'recording-play':if(recordingSnippetAudio){if(recordingSnippetAudio.paused)recordingSnippetAudio.play().catch(()=>{});else recordingSnippetAudio.pause();}else{state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.recordingId);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);}break;
   case 'play':state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.detail);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);break;
@@ -1740,9 +1833,12 @@ document.addEventListener('click',(e)=>{
   case 'recording-retranscribe-cancel':case 'recording-retranscribe-backdrop':if(action==='recording-retranscribe-backdrop'&&e.target!==b)return;state.recordingDialog=null;state.recordingTemplateOpen=false;break;
   case 'recording-retranscribe-start':state.recordingTemplateOpen=false;state.recordingDialog='retranscribe-failed';break;
   case 'recording-retranscribe-retry':state.recordingTemplateOpen=false;state.recordingDialog='retranscribe-settings';break;
-  case 'recording-edit-content':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingTranscriptDrafts=transcriptFor(file).map(segment=>String(segment.text??segment.transcript??''));state.recordingDialog='edit-transcript';}break;}
-  case 'recording-transcript-edit-cancel':state.recordingDialog=null;state.recordingTranscriptDrafts=[];break;
-  case 'recording-transcript-edit-save':{const file=FILES.find(item=>item.id===state.recordingId);if(!file)return;const segments=transcriptFor(file).map((segment,index)=>({...segment,text:String(state.recordingTranscriptDrafts[index]??segment.text??segment.transcript??'')}));try{localStorage.setItem(recordingTranscriptStorageKey(file.id),JSON.stringify(segments));}catch{showRecordingToast('保存逐字稿失败，请稍后重试');return;}file.transcriptSegments=segments;state.recordingTranscriptDrafts=[];state.recordingDialog=null;state.recordingActionsOpen=false;render();showRecordingToast('逐字稿已保存');return;}
+  case 'recording-edit-content':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingEditDraft={transcript:JSON.parse(JSON.stringify(transcriptFor(file))),summary:JSON.parse(JSON.stringify(summaryFor(file)))};state.recordingEditBaseline=JSON.stringify(state.recordingEditDraft);state.recordingEditTab='transcript';state.recordingEditConfirmLeave=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.recordingEditOpen=true;}break;}
+  case 'recording-edit-tab':if(['transcript','summary'].includes(value))state.recordingEditTab=value;break;
+  case 'recording-edit-back':if(recordingContentEditorDirty())state.recordingEditConfirmLeave=true;else{state.recordingEditOpen=false;state.recordingEditDraft=null;state.recordingEditBaseline='';}break;
+  case 'recording-edit-keep':state.recordingEditConfirmLeave=false;break;
+  case 'recording-edit-discard':state.recordingEditOpen=false;state.recordingEditConfirmLeave=false;state.recordingEditDraft=null;state.recordingEditBaseline='';break;
+  case 'recording-edit-save':{const file=FILES.find(item=>item.id===state.recordingId);if(!file||!state.recordingEditDraft)return;const baseline=JSON.parse(state.recordingEditBaseline||'{}'),draft=state.recordingEditDraft,saved=readRecordingContent(file),transcriptChanged=JSON.stringify(draft.transcript)!==JSON.stringify(baseline.transcript),summaryChanged=JSON.stringify(draft.summary)!==JSON.stringify(baseline.summary);if(transcriptChanged)saved.transcript=JSON.parse(JSON.stringify(draft.transcript));if(summaryChanged)saved.summary=JSON.parse(JSON.stringify(draft.summary));try{if(transcriptChanged||summaryChanged)localStorage.setItem(recordingContentStorageKey(file.id),JSON.stringify(saved));}catch{showRecordingToast('保存失败，请稍后重试');return;}if(transcriptChanged)file.transcriptSegments=JSON.parse(JSON.stringify(draft.transcript));if(summaryChanged)file.summary=JSON.parse(JSON.stringify(draft.summary));state.detailTab=state.recordingEditTab;state.recordingEditOpen=false;state.recordingEditConfirmLeave=false;state.recordingEditDraft=null;state.recordingEditBaseline='';render();if(transcriptChanged||summaryChanged)showRecordingToast('内容已保存');return;}
   case 'recording-speakers':{const file=FILES.find(item=>item.id===state.recordingId);if(file){state.recordingSpeakerDrafts={};const saved=savedMockSpeakerNames(file);for(const {id,name} of MOCK_NAMED_SPEAKERS){const value=saved[id];state.recordingSpeakerDrafts[id]=typeof value==='string'?value:name;}state.recordingActionsOpen=false;state.recordingDialog=null;state.recordingSpeakerPage=true;}break;}
   case 'recording-speaker-back':case 'recording-speaker-backdrop':if(action==='recording-speaker-backdrop'&&e.target!==b)return;state.recordingSpeakerPage=false;state.recordingSpeakerDrafts={};state.recordingSpeakerExpanded={};state.recordingSpeakerExpandedSegments={};break;
   case 'recording-speaker-save':{const file=FILES.find(item=>item.id===state.recordingId);if(!file)return;const names={};for(const {id,name} of MOCK_NAMED_SPEAKERS){const value=String(state.recordingSpeakerDrafts[id]??'').trim();if(value)names[id]=value;else names[id]=name;}try{localStorage.setItem(mockSpeakerNamesStorageKey(file.id),JSON.stringify(names));state.recordingSpeakerPage=false;state.recordingSpeakerDrafts={};showRecordingToast('发言人名称已保存');}catch{showRecordingToast('保存失败，请稍后重试');}return;}
@@ -1775,6 +1871,9 @@ document.addEventListener('click',(e)=>{
   case 'voiceprint-delete-confirm':try{deleteVoiceprintRecord();state.voiceprintRecord=null;state.voiceprintStatus='not-enrolled';state.voiceprintDeleteConfirm=false;render();}catch{state.voiceprintDeleteConfirm=false;showRecordingToast(homeText().voiceprintProfileStorage);}return;
   case 'hotwords-back':state.hotwordsPage=false;state.restoreWindowScroll=true;break;
   case 'hotwords-delete':{const result=deleteHotwordAt(Number(value));if(result.status==='error')showRecordingToast(homeText().storageError);break;}
+  case 'web-intro-open':clearTimeout(sidebarCloseTimer);state.sidebarOpen=false;state.sidebarClosing=false;state.webIntroPage=true;state.resetWindowScroll=true;break;
+  case 'web-intro-back':state.webIntroPage=false;state.restoreSidebarScroll=true;state.restoreWindowScroll=true;break;
+  case 'web-copy-link':{const url=configuredJeetooWebUrl();if(!url){showWebIntroToast('暂未配置 Web 访问地址');return;}copyRecordingText(url).then(()=>showWebIntroToast('链接已复制')).catch(()=>showWebIntroToast('复制失败，请重试'));return;}
   case 'profile-placeholder':showRecordingToast(value==='web'?homeText().comingSoon:homeText().comingSoon);break;
   case 'about-back':if(state.aboutDetail)state.aboutDetail=null;else{state.aboutPage=false;state.aboutDetail=null;state.restoreSidebarScroll=true;state.restoreWindowScroll=true;}break;
   case 'about-open-detail':state.aboutDetail=value;break;
@@ -1876,7 +1975,7 @@ document.addEventListener('submit',(e)=>{
  state.messages.push({role:'user',text:value},{role:'assistant',text:'这是前端演示页面。接入 AI 服务后，我就可以结合你的录音文件进行回答。'});render();
 });
 document.addEventListener('input',(e)=>{
- if(e.target.matches('[data-transcript-edit-index]')){state.recordingTranscriptDrafts[Number(e.target.dataset.transcriptEditIndex)]=e.target.value;return;}
+ if(e.target.matches('[data-recording-edit-kind]')){const draft=state.recordingEditDraft;if(!draft)return;const kind=e.target.dataset.recordingEditKind,index=Number(e.target.dataset.recordingEditIndex),key=e.target.dataset.recordingEditKey;if(kind==='transcript')draft.transcript[index].text=e.target.value;else if(kind==='summary')draft.summary[key]=e.target.value;else if(kind==='summary-list')draft.summary[key][index]=e.target.value;if(e.target.matches('[data-recording-edit-autosize],.recording-transcript-textarea'))resizeRecordingEditorTextarea(e.target);return;}
  if(e.target.matches('[data-speaker-name-id]')){state.recordingSpeakerDrafts[e.target.dataset.speakerNameId]=e.target.value;return;}
  if(e.target.id==='voiceprint-speaker-name'){state.voiceprintNameDraft=e.target.value;const next=document.querySelector('[data-action="voiceprint-name-next"]');if(next)next.disabled=!e.target.value.trim();return;}
  if(e.target.matches('[data-speaker-source]')){state.recordingSpeakerDrafts[e.target.dataset.speakerSource]=e.target.value;return;}
