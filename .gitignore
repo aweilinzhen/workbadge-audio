@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+screenshots/
+*.log
+device-reference.jpg
+detail.png
+generate-custom.png
+generate-eight.png
+generate-grid.png
+result-reader.png
+sheet.png

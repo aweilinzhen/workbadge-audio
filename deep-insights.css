@@ -1,0 +1,100 @@
+.app-shell:has(.di-page),.app-shell:has(.di-page)>.status-bar,.di-page,.di-page .template-header{background:#f6f6f8;color:#171717}
+.di-page .template-header{height:48px;padding:0 12px}
+.di-page h1{font-size:17px;font-weight:600}
+.di-page button{font-family:inherit}
+.di-page :is(.di-empty,.di-config,.di-links,.di-related,.di-picker) button,.di-page footer button,.di-mask .di-actions button{border:none;background:none;padding:0;color:inherit}
+.di-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 20px max(36px,env(safe-area-inset-bottom))}
+.di-page footer{flex:none;padding:10px 20px max(34px,env(safe-area-inset-bottom))}
+.di-page .di-primary,.di-mask button.di-primary,.di-page .di-picker footer .di-primary{display:block;background:#171717;color:white;border:0;width:100%;height:50px;border-radius:25px;font-size:16px;font-weight:500}
+.di-page .di-primary:disabled{background:#e3e3e8!important;color:#aaaab0!important}
+.di-empty{flex:1;min-height:0;overflow:auto;padding:16px 32px 60px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.di-empty .overall-art{margin:auto 0 12px;background:none;width:100%;flex:0 0 clamp(130px,26dvh,240px)}
+.di-empty h2{font-size:21px;line-height:1.45;margin:0 0 8px}
+.di-empty p{margin:0 auto 8px;font-size:15px;line-height:1.7;color:#88888f;max-width:310px}
+.di-page .di-empty .di-primary{background:#171717;color:white;max-width:210px;margin-top:20px}
+.di-empty strong{font-size:14px;color:#8365d6;margin-top:16px}
+.di-empty button:not(.di-primary){display:flex;align-items:center;margin-top:18px;height:36px}
+.di-empty>:last-child{margin-bottom:auto!important}
+@keyframes di-breathe{to{transform:scale(.94)}}
+@media(prefers-reduced-motion:no-preference){.di-pulse svg{animation:di-breathe 1.6s ease-in-out infinite alternate}}
+.di-evidence,.di-links small{font-size:13px;color:#88888f}
+.di-related button,.di-row em{display:flex;align-items:center;gap:4px}
+.di-page .overall-card{border-radius:16px;box-shadow:none;scrollbar-width:none}
+.di-page .overall-card>*{flex-shrink:0}
+.di-page .overall-card{padding-bottom:clamp(24px,4.5dvh,44px)}
+.di-page .overall-card .overall-art{flex:1 1 52%;min-height:130px;max-height:62%}
+.di-page .overall-card small{margin-top:12px;max-width:100%;overflow-wrap:anywhere}
+.di-page .overall-card strong,.di-page .overall-copy,.di-page .overall-detail h2{overflow-wrap:anywhere}
+.di-evidence{margin-bottom:14px}
+.di-links,.di-page .di-config .di-row{border-radius:16px;background:#fff;padding:0 16px}
+.di-links button,.di-page .di-config button.di-row{display:flex;text-align:left;width:100%;align-items:center;gap:12px;padding:16px 0;font-size:15px}
+.di-page .di-config button.di-row{padding:16px}
+.di-links span,.di-row span{min-width:0;flex:1;overflow-wrap:anywhere}
+.di-links button+button{border-top:1px solid #efeff1}
+.di-links button:disabled{color:#999}
+.di-links small,.di-config small,.di-config p,.di-config output,.di-config em{display:block;color:#88888f;font-size:13px;line-height:1.55;font-weight:400;font-style:normal;margin-top:5px}
+.di-config em{display:flex;margin:0;white-space:nowrap}
+.di-row b{font-size:16px;font-weight:600}
+.di-related{margin:26px 0 12px}
+.di-related .di-links{margin:12px 0}
+.di-related>button{font-size:14px;margin:16px auto}
+.di-config h3{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:16px;margin:24px 0 12px}
+.di-config h3 small{margin:0}
+.di-config p{margin:9px 2px 0}
+.di-config .di-warning{color:#be5e32}
+.di-template>svg,.di-mask .gen-card i{color:#8365d6;flex:none}
+.di-modes{display:flex;gap:6px;flex-wrap:wrap}
+.di-page .di-modes button{background:white;flex:1;min-width:max-content;border-radius:20px;height:36px;padding:0 8px;font-size:14px}
+.di-page .di-modes button[aria-pressed=true]{background:#171717;color:white}
+.di-prompt{height:140px;position:relative;background:white;border-radius:16px;padding:16px}
+.di-prompt textarea{font-size:16px;font-family:inherit;line-height:1.5;width:100%;height:90px;padding:0;border:none;outline:none;resize:none}
+.di-prompt output{position:absolute;right:16px;bottom:10px}
+.di-config{padding-bottom:18px}
+.di-mask{z-index:65}
+.di-mask .gen-panel{border-radius:24px 24px 0 0;overflow:auto;max-height:90dvh}
+.di-mask .di-dates label{display:flex;justify-content:space-between;align-items:center;margin:16px 0;font-size:15px}
+.di-dates input,.di-name{border:none;border-radius:12px;background:#f6f6f8;padding:12px;color:#171717;min-width:0}
+.di-name{width:100%;margin:8px 0 18px}
+.di-mask .di-actions button{height:52px;width:100%;border-top:1px solid #efeff1}
+.di-mask .di-actions button:last-child{color:#f05252}
+.di-picker{padding:0 20px}
+.di-picker label{display:flex;align-items:center;gap:8px;border-radius:14px;background:#fff;color:#88888f;padding:0 12px;margin:8px 0}
+.di-picker input{height:42px;flex:1;border:none;outline:none;background:none;min-width:0;font-size:16px}
+.di-picker .di-scroll{padding:0 0 12px}
+.di-page .di-picker .file-card{padding:14px 0}
+.di-picker .file-card:disabled{color:#999}
+.di-picker small{flex:none;font-size:12px;color:#88888f}
+.di-picker footer{padding-inline:0}
+.di-picker .file-meta{font-size:13px}
+.di-picker .recording-day-group+.recording-day-group{margin-top:12px}
+.di-picker [data-action=overall-more]{margin:12px 0;width:100%;font-size:14px}
+.di-page .overall-history-item{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.di-page .overall-history-item>div{min-width:0;flex:1}
+.di-page .overall-history-item p{white-space:normal}
+.di-toast{z-index:200;pointer-events:none;max-width:90%;white-space:normal;text-align:center}
+.transcript-card.di-highlight{background:#f0ecfc;outline:1px solid #8365d6}
+.app-shell:has(.di-page)>.home-area{pointer-events:none}
+@media(max-width:360px){.di-modes{gap:4px}.di-page .di-modes button{font-size:13px;padding:0 4px}.di-picker .file-meta{white-space:normal;line-height:1.5}}
+.app-shell:has(.di-mask)>.status-bar:after{display:none}
+.di-page .di-links button{padding:15px 0;line-height:1.5}
+.di-page .di-links button+button{border-top:1px solid #efeff1}
+.di-page .di-links small{display:block;padding:0;border-radius:0;background:none;color:#88888f;font-weight:400}
+.di-page .di-links p{padding:14px 0;font-size:13px;color:#88888f}
+.di-page .di-related>button{min-height:40px;color:#66666e}
+.di-page .di-empty .overall-art{background:none}
+.di-page .di-config .di-template>svg{flex-shrink:0}
+.di-page .insight-ask-bar,.di-chat .insight-chat-form{margin:10px 20px max(32px,env(safe-area-inset-bottom));box-shadow:0 1px 8px #1717170b}
+.di-chat .insight-chat-form button{padding:0;justify-content:center}
+.di-chat .insight-message,.di-chat .insight-chat-context{overflow-wrap:anywhere}
+.di-page .overall-history-item .history-current{max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.di-page .di-picker .recording-day-list{border-radius:16px}
+.di-page .di-picker .file-title{font-size:16px}
+.di-page .di-picker .file-card:disabled .batch-circle{background:#f6f6f8;border-color:#efeff1}
+.di-page .di-picker .file-card:disabled{cursor:default}
+.di-page .di-picker .batch-list{display:block}
+.di-page .overall-card .overall-copy{font-size:15px;line-height:1.7;margin:12px 0 0}
+.di-page .overall-art svg{max-height:100%}
+.di-page .overall-deck{min-height:0;flex:1 1 0}
+.di-page .overall-slide{min-height:0;padding-block:16px 14px}
+.di-page .di-dates input{font-family:inherit}
+@media(max-height:680px){.di-page .overall-card .overall-art{min-height:104px}.di-page .overall-card strong{margin-top:8px;font-size:20px}.di-page .di-empty{padding-block:12px 40px}}
