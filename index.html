@@ -1362,6 +1362,26 @@ body.drawer-open{position:fixed;top:var(--drawer-scroll-offset,0px);left:0;right
 .public-share-unavailable{font-size:13px;color:#999}
 .public-share-root .public-share-copy{height:50px;margin:20px 0 0;display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:0;border-radius:28px;font-size:16px;font-weight:500;width:100%}
 .public-share-root .public-share-copy:disabled{background:#ddd;color:#999}
+.public-share-root .recording-action-sheet{background:#F5F5F7;padding:12px 16px max(20px,env(safe-area-inset-bottom));max-height:90dvh;box-shadow:none}
+.public-share-root .sheet-grabber{background:#CDD0D6;margin-bottom:8px}
+.public-share-root .recording-ops-heading{margin:0 0 16px;min-height:38px}
+.public-share-root .recording-ops-heading h2{font-size:20px;font-weight:600}
+.public-share-root .public-share-label{font-size:14px;font-weight:500;color:#777980;margin:0 4px 8px}
+.public-share-root .public-share-card{background:#fff;border-radius:16px;padding:0 16px;margin:0;overflow:hidden}
+.public-share-root .public-permission-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border:0;border-bottom:1px solid #EFEFF1;background:transparent;text-align:left;color:#171717}
+.public-share-root .public-permission-row:last-child,.public-share-root .public-share-row:last-child{border-bottom:0}
+.public-permission-copy{flex:1;display:grid;gap:3px}
+.public-permission-copy strong{font-size:16px;font-weight:500}
+.public-permission-copy small{font-size:13px;color:#85858D}
+.public-permission-check{width:22px;height:22px;border:1.5px solid #BFC1C9;border-radius:50%;display:grid;place-items:center;flex:none}
+.public-permission-row[aria-checked=true] .public-permission-check{background:#171717;border-color:#171717;color:#fff}
+.public-share-expand{display:grid;grid-template-rows:0fr;transition:grid-template-rows 250ms ease,opacity 250ms ease;opacity:0}
+.public-share-expand.is-public{grid-template-rows:1fr;opacity:1}
+.public-share-expand-inner{min-height:0;overflow:hidden}
+.public-share-section-heading{display:flex;justify-content:space-between;align-items:center;padding-top:16px}
+.public-share-section-heading small{font-size:13px;color:#85858D;margin:0 4px 8px}
+.public-share-root .public-share-row{height:48px;min-height:48px}
+.public-share-root .public-share-copy{margin-top:24px}
 .home-toolbar .home-icon-button{background:transparent;border-radius:0}
 .sort-popover{width:200px;padding:6px 0;border-radius:14px;box-shadow:0 8px 26px #0000001c;overflow:hidden}
 .sort-popover button{height:46px;padding:0 16px;font-size:15px;border-radius:0}
@@ -2537,20 +2557,53 @@ function recordingActionsView(){
  return `<div class="sheet-root recording-ops-root" data-action="recording-ops-backdrop"><section class="bottom-sheet recording-ops-sheet recording-action-sheet" role="dialog" aria-modal="true" aria-label="${title}">${heading}${content}</section>${confirm}</div>`;
 }
 const publicShareTypes=[['audio','音频','wave'],['transcript','逐字稿','note'],['markers','标记','flag'],['summary','纪要','note']];
+const privateSharePreferences=new Map();
+function sharePermissionFor(fileId){
+ if(privateSharePreferences.has(fileId))return privateSharePreferences.get(fileId);
+ try{return localStorage.getItem('jeetoo.share.permission.'+fileId)==='private'?'private':'public';}catch{return 'public';}
+}
+function saveSharePermission(fileId,permission){
+ privateSharePreferences.set(fileId,permission);
+ try{localStorage.setItem('jeetoo.share.permission.'+fileId,permission);}catch{}
+}
 function publicShareAvailable(file,k){return k==='audio'?!!file.audioFile:k==='transcript'?transcriptFor(file).length>0:k==='markers'?markersFor(file).length>0:!!summaryFor(file);}
 function publicShareView(){
  const file=FILES.find(f=>f.id===state.recordingId);if(!file)return '';
- return `<div class="sheet-root recording-ops-root public-share-root" data-action="public-share-backdrop"><section class="bottom-sheet recording-ops-sheet recording-action-sheet" role="dialog" aria-modal="true" aria-label="分享公开链接">
- <div class="sheet-grabber"></div><div class="recording-ops-heading"><span class="recording-ops-heading-spacer"></span><h2>分享公开链接</h2><button class="icon-button" data-action="public-share-close" aria-label="关闭">${icon('close',19)}</button></div>
- <p class="public-share-help">${icon('globe',15,1.8)}任何获得链接的人均可查看所选内容</p><h3 class="public-share-label">分享内容</h3>
- <div class="recording-ops-group">${publicShareTypes.map(([k,label,g])=>{
+ const isPublic=state.publicSharePermission==='public';
+ return `<div class="sheet-root recording-ops-root public-share-root" data-action="public-share-backdrop"><section class="bottom-sheet recording-ops-sheet recording-action-sheet" role="dialog" aria-modal="true" aria-label="分享">
+ <div class="sheet-grabber"></div><div class="recording-ops-heading"><span class="recording-ops-heading-spacer"></span><h2>分享</h2><button class="icon-button" data-action="public-share-close" aria-label="关闭">${icon('close',19)}</button></div>
+ <h3 class="public-share-label" id="public-permission-label">分享权限</h3>
+ <div class="public-share-card" role="radiogroup" aria-labelledby="public-permission-label">${[['private','私密','仅自己可查看'],['public','公开','获得链接的人可查看所选内容']].map(([key,label,description])=>{
+  const selected=(isPublic?'public':'private')===key;
+  return `<button class="public-permission-row" role="radio" aria-checked="${selected}" data-action="public-share-permission" data-value="${key}"><span class="public-permission-copy"><strong>${label}</strong><small>${description}</small></span><i class="public-permission-check" aria-hidden="true">${selected?icon('check',15,2.5):''}</i></button>`;
+ }).join('')}</div>
+ <div class="public-share-expand ${isPublic?'is-public':''}" ${isPublic?'':'inert'}><div class="public-share-expand-inner">
+ <div class="public-share-section-heading"><h3 class="public-share-label">分享内容</h3><small>有效期 7 天</small></div>
+ <div class="public-share-card">${publicShareTypes.map(([k,label,g])=>{
   const selected=state.publicShareSelection?.includes(k);
   return `<button class="recording-ops-row public-share-row" data-action="public-share-toggle" data-value="${k}" aria-pressed="${!!selected}">${icon(g,21,1.8)}<span>${label}</span><i class="public-share-check">${selected?icon('check',15,2.5):''}</i></button>`;
  }).join('')}</div>
- <button class="public-share-copy" data-action="public-share-copy" ${state.publicShareSelection?.length?'':'disabled'}>${icon('shareLink',20,1.9)}复制链接</button></section></div>`;
+ <button class="public-share-copy" data-action="public-share-copy" ${state.publicShareSelection?.length?'':'disabled'}>复制链接</button></div></div></section></div>`;
+}
+function updatePublicShareControls(){
+ const root=document.querySelector('.public-share-root');if(!root)return;
+ const isPublic=state.publicSharePermission==='public';
+ root.querySelectorAll('.public-permission-row').forEach(row=>{
+  const selected=row.dataset.value===state.publicSharePermission;
+  row.setAttribute('aria-checked',String(selected));
+  row.querySelector('.public-permission-check').innerHTML=selected?icon('check',15,2.5):'';
+ });
+ const expand=root.querySelector('.public-share-expand');
+ expand.classList.toggle('is-public',isPublic);expand.inert=!isPublic;
+ root.querySelectorAll('.public-share-row').forEach(row=>{
+  const selected=state.publicShareSelection.includes(row.dataset.value);
+  row.setAttribute('aria-pressed',String(selected));
+  row.querySelector('.public-share-check').innerHTML=selected?icon('check',15,2.5):'';
+ });
+ root.querySelector('.public-share-copy').disabled=!isPublic||!state.publicShareSelection.length;
 }
 async function copyPublicShare(){
- const file=FILES.find(f=>f.id===state.recordingId);if(!file||!state.publicShareSelection?.length||state.publicShareCopying)return;
+ const file=FILES.find(f=>f.id===state.recordingId);if(!file||state.publicSharePermission!=='public'||!state.publicShareSelection?.length||state.publicShareCopying)return;
  state.publicShareCopying=true;
  const selection=[...state.publicShareSelection],content={title:file.title};
  try{
@@ -2571,7 +2624,7 @@ async function copyPublicShare(){
  finally{state.publicShareCopying=false;}
 }
 let publicShareTouchY=null;
-document.addEventListener('touchstart',e=>{if(e.target.closest('[aria-label="分享公开链接"]'))publicShareTouchY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.target.closest('.public-share-root .recording-action-sheet'))publicShareTouchY=e.touches[0].clientY;},{passive:true});
 document.addEventListener('touchend',e=>{if(publicShareTouchY!==null&&state.publicShareOpen&&e.changedTouches[0].clientY-publicShareTouchY>75){state.publicShareOpen=false;render();}publicShareTouchY=null;},{passive:true});
 function photoEntries(fileId){return Array.isArray(state.photos[fileId])?state.photos[fileId]:[];}
 function noteEntries(fileId){return Array.isArray(state.notes[fileId])?state.notes[fileId]:[];}
@@ -2669,7 +2722,7 @@ function recordingView(){
  }else{
   body=state.detailTab==='insights'?outputs.view(file):attachmentsTabMarkup(file,photos);
  }
- return `<section class="recording-screen" aria-label="录音详情"><header class="recording-topbar"><button data-action="close-recording" aria-label="返回">${icon('back',25,2.1)}</button><h1 title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h1><div class="recording-topbar-actions"><button data-action="recording-share" aria-label="分享">${icon('share',20,1.8)}</button><button data-action="recording-more" aria-label="更多">${icon('moreHorizontal',21,2)}</button></div></header><nav class="recording-tabs" data-recording="${escapeHtml(file.id)}" aria-label="录音内容分类">${tabs}</nav><div class="recording-body" data-output="${state.outputDetail||''}">${body}</div>${outputs.controls(file)}<div class="followup-row"><button data-action="recording-ai-shortcut" data-value="summary">${icon('note',18,1.8)} <span>总结一下　→</span></button><button data-action="recording-ai-shortcut" data-value="todo">${icon('sparkle',18,1.8)} <span>有要办的吗　→</span></button><button data-action="recording-ai-shortcut" data-value="analysis">${icon('sparkle',18,1.8)} <span>往深里想想　→</span></button></div>${aiComposerMarkup({variant:'recording',recordingId:file.id})}</section>${recordingActionsView()}${state.publicShareOpen?publicShareView():''}${state.recordingSpeakerPage?recordingSpeakerPageView(file):''}${recordingSpeakerRenameSheetView(file)}${state.toast?`<div class="recording-toast" role="status">${escapeHtml(state.toast)}</div>`:''}`;
+ return `<section class="recording-screen" aria-label="录音详情"><header class="recording-topbar"><button data-action="close-recording" aria-label="返回">${icon('back',25,2.1)}</button><h1 title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h1><div class="recording-topbar-actions"><button data-action="recording-share" aria-label="分享">${icon('share',20,1.8)}</button><button data-action="recording-more" aria-label="更多">${icon('moreHorizontal',21,2)}</button></div></header><nav class="recording-tabs" data-recording="${escapeHtml(file.id)}" aria-label="录音内容分类">${tabs}</nav><div class="recording-body" data-output="${state.outputDetail||''}">${body}</div>${outputs.controls(file)}${aiComposerMarkup({variant:'recording',recordingId:file.id})}</section>${recordingActionsView()}${state.publicShareOpen?publicShareView():''}${state.recordingSpeakerPage?recordingSpeakerPageView(file):''}${recordingSpeakerRenameSheetView(file)}${state.toast?`<div class="recording-toast" role="status">${escapeHtml(state.toast)}</div>`:''}`;
 }
 let templateDetailTouchStart=null;
 document.addEventListener('touchstart',(e)=>{if(state.templatePage!=='detail'||e.touches.length!==1)return;const body=e.target.closest?.('.template-detail-body');if(!body||e.target.closest?.('button,a,input,textarea,select'))return;const point=e.touches[0];templateDetailTouchStart={x:point.clientX,y:point.clientY};},{passive:true});
@@ -3014,10 +3067,11 @@ document.addEventListener('click',(e)=>{
   case 'recording-more':state.recordingActionMode='more';state.recordingActionsOpen=true;state.recordingDialog=null;state.recordingDraftTitle='';break;
   case 'recording-ops-close':if(state.recordingDialog?.startsWith('retranscribe-'))discardRetranscriptionSelection();state.recordingActionsOpen=false;state.recordingDialog=null;break;
   case 'recording-ops-backdrop':if(e.target===b){if(state.recordingDialog?.startsWith('retranscribe-'))discardRetranscriptionSelection();state.recordingActionsOpen=false;state.recordingDialog=null;}else return;break;
-  case 'share-public-open':{const f=FILES.find(f=>f.id===state.recordingId);state.recordingActionsOpen=false;state.publicShareOpen=true;state.publicShareSelection=publicShareTypes.map(([k])=>k);break;}
+  case 'share-public-open':{state.recordingActionsOpen=false;state.publicShareOpen=true;state.publicSharePermission=sharePermissionFor(state.recordingId);state.publicShareSelection=publicShareTypes.map(([k])=>k);break;}
   case 'public-share-backdrop':if(e.target!==b)return;
   case 'public-share-close':state.publicShareOpen=false;break;
-  case 'public-share-toggle':state.publicShareSelection=state.publicShareSelection.includes(value)?state.publicShareSelection.filter(k=>k!==value):[...state.publicShareSelection,value];break;
+  case 'public-share-permission':state.publicSharePermission=value==='public'?'public':'private';saveSharePermission(state.recordingId,state.publicSharePermission);updatePublicShareControls();return;
+  case 'public-share-toggle':state.publicShareSelection=state.publicShareSelection.includes(value)?state.publicShareSelection.filter(k=>k!==value):[...state.publicShareSelection,value];updatePublicShareControls();return;
   case 'public-share-copy':copyPublicShare();return;
   case 'share-recording-transcript':state.recordingActionsOpen=false;state.recordingDialog=null;shareRecording('transcript');return;
   case 'share-recording-summary':state.recordingActionsOpen=false;state.recordingDialog=null;shareRecording('summary');return;
