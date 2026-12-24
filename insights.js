@@ -3,7 +3,8 @@ const insightDemoMode=true;
 const insightJobs=new Map();
 const insightFailures=new Map();
 const insightKey=file=>'jeetoo.insights.v1:'+file.id;
-const insightTemplate=id=>insightTemplates.find(t=>t.id===id)||insightTemplates[0];
+const recordingInsightTemplates=[...insightTemplates,customerInsightTemplate];
+const insightTemplate=id=>recordingInsightTemplates.find(t=>t.id===id)||recordingInsightTemplates[0];
 function insightRecord(file){
   if(insightDemoMode)return insightMock.record(file);
   const key=insightKey(file);
@@ -171,6 +172,10 @@ function goToInsightSource(file,row){
     }
     const locations=row?insightLocations(row,insightSegments(file,insightDemoMode),file):[];
     if(!locations.length)return showRecordingToast('无法定位原文');
+    if(row.customerSource&&locations[0].startTime!==null){
+      clearInterval(playbackTimer);state.playing=false;state.playSeconds=locations[0].startTime;
+      if(recordingAudioSource(file))playRecordingSnippet(file,locations[0].index,true);
+    }
     state.outputDetail=null;
     state.detailTab='transcript';
     insightHighlight={fileId:file.id,locations};
@@ -190,6 +195,47 @@ function goToInsightSource(file,row){
     },2500);
   }
   locate();
+}
+function customerInsightView(file,result){
+ const sections=result.customerInsight?.sections||[],segments=insightSegments(file,true);
+ displayedInsightSources=[];
+ const body=sections.map(section=>`<section class="insight-row customer-insight-section"><h3>${escapeHtml(section.dimensionName)}</h3>
+  ${section.fields.map(field=>{
+    const links=(field.evidence||[]).map(e=>{
+      const row={content:section.dimensionName+' · '+field.label+' · '+e.startTime,evidence:[e],customerSource:true};
+      const location=insightLocations(row,segments,file)[0];if(!location)return '';
+      const index=displayedInsightSources.push(row)-1;
+      const stamp=formatSegmentTimestamp({start:location.startTime});
+      return `<button class="customer-source-link" data-action="insight-source" data-value="${index}">${escapeHtml(stamp)} · 查看原文</button>`;
+    }).join('');
+    const intent=section.dimensionName==='客户意向'&&field.label==='意向程度';
+    return `<div class="customer-field"><div class="customer-field-label">${escapeHtml(field.label)}</div>
+     ${intent?`<span class="customer-intent">${escapeHtml(field.text)}</span>`:`<p>${escapeHtml(field.text)}</p>`}<div class="customer-source-links">${links}</div></div>`;
+  }).join('')}</section>`).join('');
+ return `<div class="insight customer-insight">${body}
+  <footer class="customer-actions">
+   <button data-action="out-customer-copy">复制</button><button data-action="out-customer-share">分享</button>
+   <button data-action="out-customer-export">导出</button><button data-action="out-customer-ask">AI 追问</button>
+   <button data-action="out-customer-retry">重新生成</button>
+  </footer></div>`;
+}
+function customerInsightText(row){
+ return '客户洞察\n\n'+(row?.customerInsight?.sections||[]).map(s=>s.dimensionName+'\n'+s.fields.map(f=>f.label+'：'+f.text).join('\n')).join('\n\n');
+}
+async function exportCustomerInsight(row,action){
+ if(!row?.customerInsight)return;
+ const text=customerInsightText(row);
+ try{
+  if(action==='out-customer-copy'){await copyRecordingText(text);showRecordingToast('客户洞察已复制');}
+  else if(action==='out-customer-share'){
+   if(navigator.share)await navigator.share({title:'客户洞察',text});
+   else{await copyRecordingText(text);showRecordingToast('分享内容已复制');}
+  }else{
+   const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download='客户洞察.txt';link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+ }catch(error){if(error?.name!=='AbortError')showRecordingToast('操作失败，请重试');}
 }
 function insightSymbol(index){
   return '<span style="color:'+['#7564cf','#ce7639','#259579','#437acf','#bd5681','#427f99','#8563bd'][index]+'">'+
@@ -216,11 +262,11 @@ function insightView(file,templateId){
   return `<div class="insight">${rows}</div>`;
 }
 function insightPickerView(){
-  const preview=insightTemplates.find(t=>t.id===state.insightPreview);
-  const purposes=['识别场景，发现问题、机会与行动方向','梳理需求、痛点与业务推进机会','分析观点、论据、分歧与待验证假设'];
-  const cards=insightTemplates.map((t,i)=>`<article class="template-card ${state.insightDraft===t.id?'selected':''}">
+  const preview=recordingInsightTemplates.find(t=>t.id===state.insightPreview);
+  const purposes=['识别场景，发现问题、机会与行动方向','梳理需求、痛点与业务推进机会','分析观点、论据、分歧与待验证假设','分析当前录音中的客户需求、意向与跟进方向'];
+  const cards=recordingInsightTemplates.map((t,i)=>`<article class="template-card ${state.insightDraft===t.id?'selected':''}">
     <button class="template-card-main" data-action="insight-select" data-value="${t.id}" aria-pressed="${state.insightDraft===t.id}">
-      <strong class="template-card-title">${t.name}</strong><span class="template-card-function-icon">${templateCardIcon({id:['system-adaptive','system-sales-visit','system-general-meeting'][i]})}</span>
+      <strong class="template-card-title">${t.name}</strong><span class="template-card-function-icon">${templateCardIcon({id:['system-adaptive','system-sales-visit','system-general-meeting','system-sales-followup'][i]})}</span>
       <span>${purposes[i]}</span><small>${t.dimensions.length} 个分析维度</small></button>
     <button class="template-card-detail" data-action="insight-preview" data-value="${t.id}" aria-label="预览${t.name}">${icon('expand',17)}</button></article>`).join('');
   return `<section class="template-library-page insight-picker" aria-label="${preview?'模版详情':'洞察模版'}">
@@ -233,6 +279,10 @@ function insightAction(action,value){
   const file=FILES.find(f=>f.id===state.recordingId);
   if(!file)return;
   switch(action){
+    case 'insight-create':
+      state.outputSheet=null;state.outputConfig=null;state.outputRetry=null;
+      state.insightDraft=recordingInsightTemplates[0].id;state.insightPreview=null;state.insightPicker=true;
+      break;
     case 'insight-retry':
       state.recordingActionsOpen=false;
       const target=outputs.read(file).find(r=>state.outputRetry?r.id===state.outputRetry:r.type==='analysis'&&!r.pending);
@@ -246,7 +296,12 @@ function insightAction(action,value){
       else {state.insightPicker=false;state.outputRetry=null;}
       break;
     case 'insight-preview':state.insightPreview=value;break;
-    case 'insight-select':state.insightDraft=value;break;
+    case 'insight-select':
+      if(value===customerInsightTemplate.id){
+        const id=state.outputRetry;state.outputRetry=null;state.insightPicker=false;state.insightPreview=null;
+        return outputs.generate(file,'analysis',id,customerInsightTemplate.id);
+      }
+      state.insightDraft=value;break;
     case 'insight-use':{
       if(!state.insightPicker)return;
       state.insightPicker=false;

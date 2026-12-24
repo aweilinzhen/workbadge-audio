@@ -509,6 +509,7 @@
     }
 
   </style>
+  <link rel="stylesheet" href="./badge-gallery.css?v=toolbar-4" />
 </head>
 <body>
   <!-- Lucide-inspired inline symbols; no external libraries or network required -->
@@ -619,6 +620,10 @@
     <div class="overlay" id="confirmOverlay"><div class="dialog" id="confirmDialog"><h3 id="confirmTitle">确认操作？</h3><p id="confirmMessage">该操作不可撤销。</p><div class="dialog-buttons"><button class="cancel" data-close="confirmOverlay">取消</button><button class="confirm" id="confirmAccept">确定</button></div></div></div>
     <div class="toast" id="toast"></div>
   </div>
+  <script src="./badge-image-store.js"></script>
+  <script src="./badge-landscapes.js"></script>
+  <script src="./badge-eink.js"></script>
+  <script src="./badge-gallery.js?v=sheet-3"></script>
   <script>
   (() => {
     'use strict';
@@ -702,7 +707,7 @@
         if(saved&&Array.isArray(saved.badges)){
           storedBadgeNamesMigrated=false;
           activeId=saved.activeId||null;deviceDisplaySnapshot=migrateStoredBadgeName(saved.deviceDisplaySnapshot||null);
-          personalBadges=Array.isArray(saved.personalBadges)?saved.personalBadges.map(b=>personalMetadata(migrateStoredBadgeName(b))):[];
+          personalBadges=Array.isArray(saved.personalBadges)?saved.personalBadges.map(b=>personalMetadata(migrateStoredBadgeName(badgeImageStore.hydrate(b)))):[];
           const displayType=deviceDisplaySnapshot?.badgeType||(activeId?'enterprise':null), displayId=deviceDisplaySnapshot?.badgeId||activeId;
           let currentAssigned=false;
           badges=saved.badges.map(record=>{const b=migrateStoredBadgeName(record),current=displayType==='enterprise'&&displayId===b.id;let status=['current','unsynced','syncing','failed','pending'].includes(b.syncStatus)?b.syncStatus:(current?'current':'unsynced');if(status==='syncing')status='unsynced';if(status==='current'){if(!current||currentAssigned)status='unsynced';else currentAssigned=true;}const normalized=badgeMetadata(b,status);delete normalized.syncProgress;return normalized;});
@@ -727,10 +732,11 @@
       badges=badges.map(b=>badgeMetadata(b,b.id===activeId?'current':'unsynced'));deviceDisplaySnapshot=makeDisplaySnapshot(badges[0]);
       persist();
     }
-    function persist(){try{localStorage.setItem(KEY,JSON.stringify({badges,personalBadges,activeId,deviceDisplaySnapshot})); return true;}catch(e){toast('本机存储空间不足，请选择较小图片');return false;}}
+    function persist(){try{localStorage.setItem(KEY,JSON.stringify({badges,personalBadges:personalBadges.map(b=>badgeImageStore.metadata(b)),activeId,deviceDisplaySnapshot})); return true;}catch(e){toast('本机存储空间不足，请选择较小图片');return false;}}
     function toast(message){const e=$('#toast');e.textContent=message;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2400);}
     window.toast=toast;
-    function openPage(page){mode=page;const screenId=page==='list'?'manager':page==='editor'?'editor':page==='badge-detail'?'badgeDetail':page==='enterprise-profile'?'enterpriseProfileEditor':page==='personal-crop'?'personalCropScreen':page==='personal-preview'?'personalPreviewScreen':'manager';$$('.screen').forEach(s=>s.classList.toggle('active',s.id===screenId));if(page==='editor'){requestAnimationFrame(()=>{fitCanvas();renderEditor();});}else if(page==='list')renderList();else if(page==='badge-detail')renderBadgeDetail();}
+    let personalGallery=null;
+    function openPage(page){mode=page;const screenId=page==='list'?'manager':page==='editor'?'editor':page==='badge-detail'?'badgeDetail':page==='enterprise-profile'?'enterpriseProfileEditor':page==='personal-crop'?'personalCropScreen':page==='personal-preview'?'personalPreviewScreen':page==='gallery-preview'?'galleryPreview':page==='gallery-crop'?'galleryCrop':'manager';$$('.screen').forEach(s=>s.classList.toggle('active',s.id===screenId));if(page==='editor'){requestAnimationFrame(()=>{fitCanvas();renderEditor();});}else if(page==='list')renderList();else if(page==='badge-detail')renderBadgeDetail();}
     function setDirty(){dirty=true;updateUndoButtons();}
     function remember(){ if(!model)return; history.push(clone(model));if(history.length>45)history.shift();future=[];setDirty(); }
     function undo(){if(!history.length)return;future.push(clone(model));model=history.pop();selectedId=null;renderEditor();setDirty();}
@@ -865,6 +871,7 @@
         return `<article class="personal-card" tabindex="0" aria-label="查看${esc(b.badgeName)}详情" data-badge-card="personal:${esc(b.badgeId)}"><div class="personal-preview"><img alt="${esc(b.badgeName)} 3:4 预览" src="${esc(b.croppedImage)}" /></div><div class="card-main"><div class="card-head"><strong class="card-name">${esc(b.badgeName)}</strong>${statusMarkup}</div>${progress}<div class="card-actions">${actions}<div class="personal-more-wrap"><button class="personal-more-button" type="button" data-personal-more="${esc(b.badgeId)}" aria-label="个人工卡更多操作" aria-haspopup="menu" aria-expanded="false">${ico('more')}</button><div class="personal-more-menu" role="menu" hidden><button type="button" role="menuitem" data-personal-rename="${esc(b.badgeId)}">重命名</button><button type="button" class="danger" role="menuitem" data-personal-delete="${esc(b.badgeId)}" ${busy?'disabled':''}>删除工卡</button></div></div></div></div></article>`;
       }).join(''):`<div class="personal-empty-state">${ico('upload')}<strong>暂无个人工卡</strong></div>`}</section>`;
       list.innerHTML=`<section class="enterprise-badges"><div class="badge-section-head"><h2>企业工卡</h2></div>${enterpriseMarkup}</section>${personalMarkup}`;
+      personalGallery?.render();
       $$('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEnterpriseProfileEditor(b.dataset.edit)));
       $$('[data-sync]').forEach(b=>b.addEventListener('click',()=>requestBadgeSync(b.dataset.sync,'enterprise')));
       if(!skipThumbnails)for(const b of badges){ if(mode!=='list')break;try{const blob=await rasterize(b,1);const target=list.querySelector(`[data-thumb="${CSS.escape(b.id)}"]`);if(target){target.innerHTML=`<img alt="${esc(b.name)}缩略图" src="${blob}"/>`;}}catch(e){} }
@@ -942,12 +949,12 @@
       const bar=card.querySelector('.badge-sync-progress .track');const fill=bar?.querySelector('i');if(bar)bar.setAttribute('aria-valuenow',String(pct));if(fill)fill.style.width=`${pct}%`;
       const button=card.querySelector('[data-sync],[data-personal-sync]');if(button){button.disabled=true;button.innerHTML=`<i class="sync-spinner"></i>同步中 ${pct}%`;}
     }
-    async function startBadgeSync(id,type='enterprise',successMessage='同步成功'){
+    async function startBadgeSync(id,type='enterprise',successMessage='同步成功',onProgress=null){
       if(syncingBadgeId!==null)return false;
       const target=findSyncTarget(id,type);if(!target)return;
       pendingSyncId=`${type}:${id}`;syncingBadgeId=id;syncingBadgeType=type;syncProgress=0;target.syncStatus='syncing';target.isCurrentDisplay=false;target.syncProgress=0;syncDialogKind=null;persist();renderList();refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();
       try{
-        const snapshot=await mockBadgeSyncService.sync(clone(target),pct=>{if(syncingBadgeId!==id||syncingBadgeType!==type)return;syncProgress=pct;target.syncProgress=pct;updateSyncProgress(id,type,pct);refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();});
+        const snapshot=await mockBadgeSyncService.sync(clone(target),pct=>{if(syncingBadgeId!==id||syncingBadgeType!==type)return;syncProgress=pct;target.syncProgress=pct;onProgress?.(pct);updateSyncProgress(id,type,pct);refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();});
         if(type==='enterprise'){
           badges=badges.map(item=>{if(item.id===id){const done=badgeMetadata(item,'current');done.isCurrentDisplay=true;done.lastSyncTime=snapshot.lastSyncTime;delete done.syncProgress;return done;}const next=badgeMetadata(item,item.syncStatus==='current'?'unsynced':item.syncStatus);next.isCurrentDisplay=false;delete next.syncProgress;return next;});
           personalBadges=personalBadges.map(item=>personalMetadata(item,item.syncStatus==='current'?'unsynced':item.syncStatus));activeId=id;
@@ -955,7 +962,7 @@
           badges=badges.map(item=>{const next=badgeMetadata(item,item.syncStatus==='current'?'unsynced':item.syncStatus);next.isCurrentDisplay=false;delete next.syncProgress;return next;});
           personalBadges=personalBadges.map(item=>{if(item.badgeId===id){const done=personalMetadata(item,'current');done.isCurrentDisplay=true;done.lastSyncTime=snapshot.lastSyncTime;delete done.syncProgress;return done;}const next=personalMetadata(item,item.syncStatus==='current'?'unsynced':item.syncStatus);next.isCurrentDisplay=false;delete next.syncProgress;return next;});activeId=null;
         }
-        snapshot.badgeType=type;deviceDisplaySnapshot=snapshot;syncingBadgeId=null;syncingBadgeType=null;syncProgress=0;pendingSyncId=null;persist();renderList();refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();toast(successMessage);return true;
+        snapshot.badgeType=type;deviceDisplaySnapshot=snapshot;syncingBadgeId=null;syncingBadgeType=null;syncProgress=0;pendingSyncId=null;persist();renderList();refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();if(successMessage)toast(successMessage);return true;
       }catch(error){
         const failed=findSyncTarget(id,type);if(failed){failed.syncStatus='failed';failed.isCurrentDisplay=false;delete failed.syncProgress;}
         syncingBadgeId=null;syncingBadgeType=null;syncProgress=0;pendingSyncId=null;persist();renderList();refreshBadgeDetailActions();updateSaveButton();updateEnterpriseProfileSaveButton();updatePersonalPreviewButton();
@@ -1563,7 +1570,40 @@
     $('#cropFrame').addEventListener('pointerup',()=>cropDrag=null);$('#cropFrame').addEventListener('pointercancel',()=>cropDrag=null);
     window.addEventListener('resize',()=>{if(mode==='editor')fitCanvas();});
     window.addEventListener('keydown',e=>{if(mode!=='editor'||e.target.matches('input,textarea,select'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected();}if(e.key==='Escape'){selectedId=null;renderEditor();}});
-    loadBadges();renderList();
+    // Commit the display snapshot only after the simulated screen refresh succeeds.
+    async function syncGalleryBadge(id,params,progress,pixels){
+      if(syncingBadgeId!==null)return false;
+      const target=personalBadges.find(b=>b.badgeId===id);if(!target)return false;
+      syncingBadgeId=id;syncingBadgeType='personal';
+      try{
+        const snapshot=await mockBadgeSyncService.sync(clone(target),pct=>{syncProgress=pct;progress(pct);});
+        progress(100);await new Promise(resolve=>setTimeout(resolve,600));
+        if(!mockSyncState.connected)throw Object.assign(new Error('disconnected'),{code:'disconnected'});
+        const deviceImage=await badgeImageStore.saveDevice({...target,croppedImage:pixels||target.croppedImage});
+        deviceDisplaySnapshot={...snapshot,badgeType:'personal',galleryParams:clone(params),...deviceImage};
+        personalBadges=personalBadges.map(b=>({...b,syncStatus:b.badgeId===id?'current':'unsynced',isCurrentDisplay:b.badgeId===id}));
+        badges=badges.map(b=>({...b,syncStatus:b.syncStatus==='current'?'unsynced':b.syncStatus,isCurrentDisplay:false}));
+        activeId=null;persist();return true;
+      }catch(error){toast(error?.code==='disconnected'?'请先连接设备':'同步失败，请重试');return false;}
+      finally{syncingBadgeId=null;syncingBadgeType=null;syncProgress=0;}
+    }
+    (async()=>{
+      let hadStoredBadges=true;
+      try{hadStoredBadges=!!localStorage.getItem(KEY);}catch(e){}
+      await badgeImageStore.open();
+      loadBadges();
+      personalGallery=initPersonalGallery({getBadges:()=>personalBadges,setBadges:value=>{personalBadges=value;},getSnapshot:()=>deviceDisplaySnapshot,
+        persist,openPage,toast,confirmAsk,uid,esc,ico,canConnect:()=>mockSyncState.connected,canSync:()=>syncingBadgeId===null,
+        store:badgeImageStore,sync:syncGalleryBadge,initializeSnapshot:snapshot=>{
+          deviceDisplaySnapshot={...snapshot,lastSyncTime:Date.now()};activeId=null;
+          badges=badges.map(b=>({...b,syncStatus:b.syncStatus==='current'?'unsynced':b.syncStatus,isCurrentDisplay:false}));
+          personalBadges=personalBadges.map(b=>({...b,syncStatus:b.badgeId===snapshot.badgeId?'current':'unsynced',isCurrentDisplay:b.badgeId===snapshot.badgeId}));
+          persist();
+        }});
+      await personalGallery.migrate();
+      if(!hadStoredBadges)await personalGallery.initializeDisplay();
+      renderList();
+    })();
   })();
   </script>
 </body>

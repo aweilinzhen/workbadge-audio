@@ -91,7 +91,12 @@ const outputs=(()=>{
   timers.add(job.id);
   setTimeout(async()=>{
    let payload;
-   if(extra(row.type)){
+   if(job.templateId===customerInsightTemplate.id){
+    const file=FILES.find(f=>f.id===row.recordingId);
+    try{
+     if(file&&(file.ai||transcriptFor(file)!==MOCK_TRANSCRIPT_SEGMENTS))payload=buildCustomerInsight(file,insightSegments(file,true));
+    }catch{payload=null;}
+   }else if(extra(row.type)){
     try{payload=await extract(row)}catch{payload=null}
    }
    timers.delete(job.id);
@@ -99,12 +104,13 @@ const outputs=(()=>{
    const item=rows.find(r=>r.pending?.id===job.id);
    if(!item)return;
    delete item.pending;
-   if(extra(item.type)?!payload:(!recordingOutputMocks[item.type]||navigator.onLine===false))item.failed=true;
+   if(job.templateId===customerInsightTemplate.id?!payload:extra(item.type)?!payload:(!recordingOutputMocks[item.type]||navigator.onLine===false))item.failed=true;
    else{
-    if(payload)item.payload=payload;
+    if(job.templateId===customerInsightTemplate.id)item.customerInsight=payload;
+    else if(payload)item.payload=payload;
     item.ready=true;item.failed=false;item.templateId=job.templateId;
     item.done=[];item.time=Date.now();item.order=job.order;
-    if(item.type==='analysis'&&!item.renamed)item.title=recordingOutputMocks.analysis.titles[job.templateId]||recordingOutputMocks.analysis.title;
+    if(item.type==='analysis'&&!item.renamed)item.title=job.templateId===customerInsightTemplate.id?'客户洞察':recordingOutputMocks.analysis.titles[job.templateId]||recordingOutputMocks.analysis.title;
    }
    localStorage.setItem(key,JSON.stringify(rows));
    if(state.recordingId===item.recordingId&&state.detailTab==='insights'&&document.querySelector('.output-list')&&!state.outputSheet&&!state.recordingActionsOpen){
@@ -117,6 +123,8 @@ const outputs=(()=>{
   const rows=read(file);
   const item=id?rows.find(r=>r.id===id):{...create(file,k),ready:false};
   if(!item||item.pending)return;
+  if(!id)item.templateId=templateId;
+  if(!id&&templateId===customerInsightTemplate.id)item.title='客户洞察';
   if(!id)rows.unshift(item);
   // Seed times are fixed afternoon examples, even when the demo runs before noon.
   const order=Math.max(Date.now(),...rows.map(r=>(r.pending?.order??r.order??r.time)+1));
@@ -137,6 +145,7 @@ const outputs=(()=>{
  }
  function preview(r){
   if(r.pending)return '<div class="out-wait"><i class="voiceprint-spinner"></i>生成中…</div>';
+  if(r.templateId===customerInsightTemplate.id)return (r.failed?'<p class="out-error">生成失败，请重试</p>':'')+(r.customerInsight?'<p>'+esc(r.customerInsight.sections[0].fields[0].text)+'</p>':'');
   const data=recordingOutputMocks[r.type];
   if(extra(r.type)){
    const excerpt=r.type==='table'?r.payload?.columns.join(' · '):r.payload?.script.slice(0,90);
@@ -158,7 +167,7 @@ const outputs=(()=>{
   switch(r.type){
    case 'table':body=tableMarkup(r.payload);break;
    case 'audio':body=`<button class="out-listen" data-action="out-listen">播放概览</button><p>${esc(r.payload.script)}</p>`;break;
-   case 'analysis':body=insightView(file,r.templateId);break;
+   case 'analysis':body=r.templateId===customerInsightTemplate.id?customerInsightView(file,r):insightView(file,r.templateId);break;
    case 'map':body=`<div class="out-canvas">${tree(true)}</div><div class="out-zoom"><button data-action="out-less">−</button><button data-action="out-fit">适应画布</button><button data-action="out-plus">＋</button></div>`;break;
    case 'tasks':body=data.tasks.map((task,i)=>`<button class="out-check" data-action="out-check" data-value="${i}" aria-pressed="${r.done.includes(i)}">${icon(r.done.includes(i)?'check':'',21)}${task}</button>`).join('');break;
    case 'report':body=data.sections.map(([title,text])=>`<section class="insight-row"><h3>${title}</h3><p>${text}</p></section>`).join('');break;
@@ -221,7 +230,64 @@ const outputs=(()=>{
   audio:['用语音讲解录音要点','概括核心内容','重点解读','通俗易懂']
  };
  const languages=['跟随原文','简体中文','English','日本語'];
- let language=languages[0],prompt='';
+ const analysisCommands=[
+  ['重点分析风险','识别本次沟通中存在的潜在风险、关键问题及可能产生的影响，并提出应对建议。'],
+  ['提取核心观点','提取本次沟通中的核心观点、重要结论及各方主要意见。'],
+  ['提供改进建议','分析本次沟通中存在的问题与不足，并提出具体、可执行的改进建议。'],
+  ['分析客户需求','分析本次沟通中客户的核心需求、潜在需求、关注重点、购买意向及顾虑，并提供后续跟进建议。'],
+  ['复盘销售沟通','分析本次销售沟通中的表现，包括需求挖掘、产品介绍、异议处理及成交引导，提炼亮点与改进建议。'],
+  ['挖掘潜在机会','识别本次沟通中潜在的合作机会、未被满足的需求及可进一步推进的事项。']
+ ];
+ let language=languages[0],prompt='',commandNoticeTimer;
+ const selectedCommands=new Map();
+ function trackCommandEdit(next){
+  if(!selectedCommands.size||next===prompt)return;
+  if(!next){selectedCommands.clear();return;}
+  let start=0,oldEnd=prompt.length,newEnd=next.length;
+  while(start<oldEnd&&start<newEnd&&prompt[start]===next[start])start++;
+  while(oldEnd>start&&newEnd>start&&prompt[oldEnd-1]===next[newEnd-1]){oldEnd--;newEnd--;}
+  const delta=newEnd-oldEnd;
+  for(const [id,range] of selectedCommands){
+   const insertion=start===oldEnd;
+   if((insertion&&start>range.start&&start<range.end)||(!insertion&&start<range.end&&oldEnd>range.start)){
+    selectedCommands.delete(id);continue;
+   }
+   if(range.separator&&start<=range.start&&oldEnd>range.start-1)range.separator=false;
+   if(oldEnd<=range.start){range.start+=delta;range.end+=delta;}
+  }
+ }
+ function refreshCommandSelection(){
+  document.querySelectorAll('.gen-analysis-tags button').forEach(button=>button.setAttribute('aria-pressed',String(selectedCommands.has(Number(button.dataset.value)))));
+ }
+ function commandLimitNotice(){
+  const notice=document.querySelector('.gen-analysis-notice');if(!notice)return;
+  notice.textContent='自定义要求不能超过500字';notice.hidden=false;
+  clearTimeout(commandNoticeTimer);commandNoticeTimer=setTimeout(()=>{notice.hidden=true;},2200);
+ }
+ function toggleAnalysisCommand(index,field){
+  const range=selectedCommands.get(index);
+  if(range){
+   const start=range.start-(range.separator&&prompt[range.start-1]==='\n'?1:0);
+   let end=range.end;
+   selectedCommands.delete(index);
+   if(start===0){
+    for(const other of selectedCommands.values()){
+     if(other.start===end+1&&other.separator&&prompt[end]==='\n'){end++;other.separator=false;break;}
+    }
+   }
+   prompt=prompt.slice(0,start)+prompt.slice(end);
+   for(const other of selectedCommands.values()){
+    if(other.start>=end){other.start-=end-start;other.end-=end-start;}
+   }
+  }else{
+   const separator=prompt&&!prompt.endsWith('\n')?'\n':'';
+   const addition=separator+analysisCommands[index][1];
+   if(prompt.length+addition.length>500){commandLimitNotice();return;}
+   const start=prompt.length+separator.length;
+   prompt+=addition;selectedCommands.set(index,{start,end:prompt.length,separator:!!separator});
+  }
+  field.value=prompt;field.nextElementSibling.textContent=prompt.length+'/500';refreshCommandSelection();
+ }
  const sliders='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>';
  function panel(){
   const k=state.outputConfig, picking=state.outputSheet==='language';
@@ -232,19 +298,23 @@ const outputs=(()=>{
     <button class="gen-tune" data-action="out-config" data-value="${key}" aria-label="自定义生成${name}">${sliders}</button></div>`).join('')}</div>`;
   if(picking)return head+languages.map(l=>`<button class="gen-lang" data-action="out-pick" data-value="${l}">${l}${language===l?icon('check',20):''}</button>`).join('');
   const placeholder=k==='table'?'描述需要提取的数据及表格字段，例如事项、负责人、截止时间、完成状态。':k==='audio'?'描述你希望重点讲解的内容，例如核心观点、关键结论或行动建议。':k==='analysis'?'描述你希望 AI 重点分析的内容，例如关注潜在风险、用户需求或改进建议。':`描述你希望 AI 生成的${types[k][0]}包含哪些内容。`;
-  return head+`<div class="gen-kind">${glyph(k)}<div><strong>${types[k][0]}</strong><small>${types[k][1]}</small></div></div>
+  const fields=`<div class="gen-kind">${glyph(k)}<div><strong>${types[k][0]}</strong><small>${types[k][1]}</small></div></div>
   <button class="gen-lang" data-action="out-language">生成语言<span>${language}${icon('right',16)}</span></button>
   <label for="out-prompt">自定义要求<small>选填</small></label>
   <div class="gen-text"><textarea id="out-prompt" maxlength="500" placeholder="${placeholder}">${esc(prompt)}</textarea><output>${prompt.length}/500</output></div>
-  <div class="gen-tags">${hints[k].slice(1).map(t=>`<button data-action="out-tag" data-value="${t}">${t}</button>`).join('')}</div>
-  <button class="gen-start" data-action="out-config-start">开始生成</button>`;
+  ${k==='analysis'?`<div class="gen-tags gen-analysis-tags">${analysisCommands.map(([label],i)=>`<button data-action="out-analysis-tag" data-value="${i}" aria-pressed="${selectedCommands.has(i)}">${label}</button>`).join('')}</div><div class="gen-analysis-notice" role="status" hidden></div>`:
+  `<div class="gen-tags">${hints[k].slice(1).map(t=>`<button data-action="out-tag" data-value="${t}">${t}</button>`).join('')}</div>`}`;
+  const start=`<button class="gen-start" data-action="out-config-start">开始生成</button>`;
+  return head+(k==='analysis'?`<div class="gen-analysis-config">${fields}</div><div class="gen-analysis-footer">${start}</div>`:fields+start);
  }
  function updatePanel(){
   const el=document.querySelector('.gen-panel');
   el.innerHTML=panel();el.scrollTop=0;
+  if(el.style.maxHeight)fitPanel();
  }
  document.addEventListener('input',e=>{
   if(e.target.id!=='out-prompt')return;
+  if(state.outputConfig==='analysis'){trackCommandEdit(e.target.value);refreshCommandSelection();}
   prompt=e.target.value;
   e.target.nextElementSibling.textContent=prompt.length+'/500';
  });
@@ -252,7 +322,7 @@ const outputs=(()=>{
   const el=document.querySelector('.gen-panel');
   if(!el||!window.visualViewport)return;
   const vv=window.visualViewport;
-  el.style.maxHeight=Math.round(vv.height*.85)+'px';
+  el.style.maxHeight=Math.round(vv.height*(state.outputConfig==='analysis' ? 0.9 : 0.85))+'px';
   el.parentElement.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px';
  }
  window.visualViewport?.addEventListener('resize',fitPanel);
@@ -264,13 +334,18 @@ const outputs=(()=>{
   switch(a){
    case 'out-dismiss':if(e.target!==b)return;
    case 'out-close':state.outputSheet=null;state.outputConfig=null;break;
-   case 'out-config':e.stopPropagation();state.outputConfig=v;language=languages[0];prompt='';return updatePanel();
+   case 'out-config':e.stopPropagation();state.outputConfig=v;language=languages[0];prompt='';selectedCommands.clear();return updatePanel();
    case 'out-config-back':
     if(state.outputSheet==='language')state.outputSheet='create';
     else state.outputConfig=null;
     return updatePanel();
    case 'out-language':state.outputSheet='language';return updatePanel();
    case 'out-pick':language=v;state.outputSheet='create';return updatePanel();
+   case 'out-analysis-tag':{
+    const index=Number(v),field=document.getElementById('out-prompt');
+    if(state.outputConfig==='analysis'&&analysisCommands[index]&&field)toggleAnalysisCommand(index,field);
+    return;
+   }
    case 'out-tag':{
     const field=document.getElementById('out-prompt');
     const addition=(field.value?'；':'')+v;
@@ -291,10 +366,19 @@ const outputs=(()=>{
     row.title=title;row.renamed=true;save();state.outputSheet=null;break;
    }
    case 'out-delete':rows.splice(rows.indexOf(row),1);save();state.outputSheet=null;break;
-   case 'out-create':state.outputSheet=null;return generate(file,v);
+   case 'out-create':state.outputSheet=null;return v==='analysis'?insightAction('insight-create'):generate(file,v);
    case 'out-retry':
     state.outputSheet=null;
-    if(row.type==='analysis'){state.outputRetry=row.id;return insightAction('insight-retry');}
+    if(row.type==='analysis'){
+     if(row.templateId===customerInsightTemplate.id)return generate(file,'analysis',row.id,customerInsightTemplate.id);
+     state.outputRetry=row.id;return insightAction('insight-retry');
+    }
+   case 'out-customer-copy':case 'out-customer-share':case 'out-customer-export':
+    return exportCustomerInsight(row,a);
+   case 'out-customer-ask':
+    state.aiCustomerInsightId=row.id;
+    return openAiPanelWithPrompt('请根据这份客户洞察说明下一步跟进建议','customer-insight',{scope:'recording',recordingId:file.id});
+   case 'out-customer-retry':return generate(file,'analysis',row.id,customerInsightTemplate.id);
     return generate(file,row.type,row.id);
    case 'out-open':state.outputDetail=v;break;
    case 'out-listen':return playOverview(row,b);
