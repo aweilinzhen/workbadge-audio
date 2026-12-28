@@ -4,6 +4,10 @@ function initPersonalGallery(api) {
   const {width,height}=badgeEinkConfig;
   phone.style.setProperty('--badge-ratio',width+'/'+height);
   const defaults=()=>({rotation:0,zoom:1,offsetX:0,offsetY:0,mode:'fit'});
+  const displayModes={
+    standard:{name:'清晰模式',description:'色块分明，适合文字、标志及简洁图案。'},
+    dither:{name:'细腻模式',description:'色彩过渡自然，适合照片、插画及复杂图案。'}
+  };
   let tab='personal',selected=null,draft=null,syncing=false,busy=false,syncLabel='',previewTicket=0,cropTicket=0,screen='list',replaceId=null;
   const cache=new Map();
   function loadImage(src){
@@ -43,6 +47,7 @@ function initPersonalGallery(api) {
   });
   window.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
+    if(!modeSheet.hidden){closeModeSheet();return;}
     if(!sheet.hidden){closeMenu();return;}
     if(!syncing&&!busy&&screen!=='list'){e.preventDefault();back(screen==='crop'?'preview':'list');}
   });
@@ -51,14 +56,33 @@ function initPersonalGallery(api) {
   const grid=document.createElement('main');grid.id='personalGalleryGrid';grid.className='gallery-scroll';$('#badgeList').before(grid);
   const status=manager.querySelector('.status').outerHTML;
   const preview=document.createElement('section');preview.id='galleryPreview';preview.className='screen gallery-screen';
-  preview.innerHTML=status+'<header class="nav gallery-nav"><button class="icon-btn gallery-back" id="galleryBack" aria-label="返回">'+ico('back')+'</button><h1>工卡预览</h1><button class="icon-btn gallery-back gallery-more" id="galleryMore" type="button" aria-label="更多操作" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></header><main class="gallery-preview-body"><div class="gallery-device"><span class="device-side-button one"></span><span class="device-side-button two"></span><div class="gallery-device-screen"><canvas id="galleryEink" width="'+width+'" height="'+height+'"></canvas><canvas id="galleryOriginal" width="'+width+'" height="'+height+'" hidden></canvas></div></div><div class="gallery-preview-controls"><div class="gallery-tabs gallery-display-tabs" role="group" aria-label="显示模式"><button data-display="standard">标准六色</button><button data-display="dither">六色抖点</button></div><button class="gallery-crop-trigger" id="galleryAdjust" aria-label="调整图片">'+ico('crop')+'</button></div></main><footer class="gallery-footer"><button class="big-primary" id="gallerySync"></button></footer>';
+  preview.innerHTML=status+'<header class="nav gallery-nav"><button class="icon-btn gallery-back" id="galleryBack" aria-label="返回">'+ico('back')+'</button><h1>工卡预览</h1><button class="icon-btn gallery-back gallery-more" id="galleryMore" type="button" aria-label="更多操作" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></header><main class="gallery-preview-body"><div class="gallery-device"><span class="device-side-button one"></span><span class="device-side-button two"></span><div class="gallery-device-screen"><canvas id="galleryEink" width="'+width+'" height="'+height+'"></canvas><canvas id="galleryOriginal" width="'+width+'" height="'+height+'" hidden></canvas></div></div><div class="gallery-preview-controls"><button class="gallery-mode-trigger" id="galleryModeButton" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="galleryModeLabel">细腻模式</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="gallery-crop-trigger" id="galleryAdjust" aria-label="调整图片">'+ico('crop')+'</button></div></main><footer class="gallery-footer"><button class="big-primary" id="gallerySync"></button></footer>';
   phone.append(preview);
   const crop=document.createElement('section');crop.id='galleryCrop';crop.className='screen gallery-crop-screen';
-  crop.innerHTML='<div class="gallery-crop-bg"></div>'+status+'<header class="nav gallery-nav"><button class="icon-btn" id="galleryCropCancel" aria-label="取消">'+ico('x')+'</button><h1>调整图片</h1><button class="icon-btn" id="galleryCropDone" aria-label="确认">'+ico('check')+'</button></header><main class="gallery-crop-body"><div class="gallery-crop-frame" id="galleryFrame"><canvas width="'+width+'" height="'+height+'" id="galleryCropCanvas"></canvas><div class="gallery-gridlines"></div></div></main><footer class="gallery-crop-tools"><button data-mode="fill"><svg class="ico" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M3 3l7 7m11-7-7 7M3 21l7-7m11 7-7-7"/></svg><span>填充</span></button><button data-mode="fit">'+ico('image')+'<span>适应</span></button><button id="galleryRotate"><svg class="ico" viewBox="0 0 24 24"><path d="M8 7H4v13h13v-9M11 4a8 8 0 0 1 9 7m-4-2 4 2 2-4"/></svg><span>旋转</span></button><button id="galleryReset">'+ico('undo')+'<span>重置</span></button></footer>';
+  crop.innerHTML=status+'<header class="nav gallery-nav"><button class="icon-btn" id="galleryCropCancel" aria-label="取消">'+ico('x')+'</button><h1>调整图片</h1><button class="icon-btn" id="galleryCropDone" aria-label="确认">'+ico('check')+'</button></header><main class="gallery-crop-body"><div class="gallery-crop-stage"><canvas class="gallery-crop-surround" id="galleryCropSurround" aria-hidden="true"></canvas><div class="gallery-crop-frame" id="galleryFrame"><canvas width="'+width+'" height="'+height+'" id="galleryCropCanvas"></canvas><div class="gallery-gridlines"></div></div></div></main><footer class="gallery-crop-tools"><button data-mode="fill"><svg class="ico" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M3 3l7 7m11-7-7 7M3 21l7-7m11 7-7-7"/></svg><span>填充</span></button><button data-mode="fit">'+ico('image')+'<span>适应</span></button><button id="galleryRotate"><svg class="ico" viewBox="0 0 24 24"><path d="M8 7H4v13h13v-9M11 4a8 8 0 0 1 9 7m-4-2 4 2 2-4"/></svg><span>旋转</span></button><button id="galleryReset">'+ico('undo')+'<span>重置</span></button></footer>';
   phone.append(crop);
   const sheet=document.createElement('div');sheet.className='gallery-overlay';sheet.hidden=true;
   sheet.innerHTML='<div class="gallery-action-sheet" role="dialog" aria-modal="true" aria-label="图片操作"><div class="gallery-handle"></div><button id="galleryReplace">'+ico('replace')+' 更换图片</button><button id="galleryDelete">'+ico('trash')+' 删除图片</button></div>';
   phone.append(sheet);
+  const modeSheet=document.createElement('div');modeSheet.className='gallery-overlay gallery-mode-overlay';modeSheet.hidden=true;
+  modeSheet.innerHTML='<section class="gallery-action-sheet gallery-mode-sheet" role="dialog" aria-modal="true" aria-labelledby="galleryModeTitle"><div class="gallery-handle"></div><h2 id="galleryModeTitle">显示模式</h2><div class="gallery-mode-options" role="radiogroup" aria-label="显示模式"></div></section>';
+  const modeOptions=modeSheet.querySelector('.gallery-mode-options');
+  Object.entries(displayModes).forEach(([key,option])=>{
+    const button=document.createElement('button');button.type='button';button.dataset.modeChoice=key;
+    button.setAttribute('role','radio');button.innerHTML='<span class="gallery-mode-copy"><strong>'+option.name+'</strong><small>'+option.description+'</small></span><span class="gallery-mode-radio" aria-hidden="true"></span>';
+    modeOptions.append(button);
+    button.onclick=()=>{closeModeSheet();chooseDisplayMode(key);};
+  });
+  phone.append(modeSheet);
+  function closeModeSheet(){modeSheet.hidden=true;$('#galleryModeButton').setAttribute('aria-expanded','false');$('#galleryModeButton').focus();}
+  $('#galleryModeButton').onclick=()=>{
+    if(busy||syncing)return;
+    const current=badge(selected)?.displayMode||'dither';
+    modeOptions.querySelectorAll('[data-mode-choice]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.modeChoice===current)));
+    modeSheet.hidden=false;$('#galleryModeButton').setAttribute('aria-expanded','true');
+    modeOptions.querySelector('[aria-checked="true"]')?.focus();
+  };
+  modeSheet.onclick=e=>{if(e.target===modeSheet)closeModeSheet();};
   let menuId=null;
   function setTab(value){tab=value;render();}
   function render(){
@@ -146,15 +170,15 @@ function initPersonalGallery(api) {
     let list=getBadges();
     let seeded=false;try{seeded=localStorage.getItem('jeetoo_badge_presets_initialized_v1')==='1';}catch(e){}
     if(!seeded&&!list.some(b=>b.preset)){
-      const presets=[0,1,2].map(i=>{const src=makeBadgeLandscape(i,width,height);return {id:'preset-'+(i+1),badgeId:'preset-'+(i+1),badgeType:'personal',preset:true,imageUrl:src,croppedImage:src,adjustment:defaults(),displayMode:'standard',sourceVersion:2};});
+      const presets=[0,1,2].map(i=>{const src=makeBadgeLandscape(i,width,height);return {id:'preset-'+(i+1),badgeId:'preset-'+(i+1),badgeType:'personal',preset:true,imageUrl:src,croppedImage:src,adjustment:defaults(),displayMode:'dither',sourceVersion:2};});
       list=[...presets,...list];setBadges(list);
     }
     for(const b of list){
       if(b.preset&&!b.sourceVersion&&!b.galleryRevision&&!onDevice(b)){
         b.imageUrl=makeBadgeLandscape(Number(b.badgeId.split('-').pop())-1,width,height);
-        b.croppedImage=b.imageUrl;b.sourceVersion=2;b.adjustment=defaults();b.displayMode='standard';
+        b.croppedImage=b.imageUrl;b.sourceVersion=2;b.adjustment=defaults();b.displayMode=b.displayMode||'dither';
       }
-      b.adjustment=adjustment(b);b.displayMode=b.displayMode||'standard';
+      b.adjustment=adjustment(b);b.displayMode=b.displayMode||'dither';
       if(!b.preset&&!b.sourceVersion)b.sourceVersion=1;
       b.imageVersion=b.imageVersion||b.sourceVersion||1;
       try{await store.put(b);}catch(e){toast('图片存储失败，请检查本机存储空间');}
@@ -181,8 +205,9 @@ function initPersonalGallery(api) {
     selected=id;screen='preview';syncLabel='';openPage('gallery-preview');updateButton();updateModes();paintPreview(b);
   }
   function updateModes(){
-    const mode=badge(selected)?.displayMode||'standard';
-    preview.querySelectorAll('[data-display]').forEach(el=>{el.classList.toggle('chosen',el.dataset.display===mode);el.setAttribute('aria-pressed',String(el.dataset.display===mode));el.disabled=syncing||busy;});
+    const mode=badge(selected)?.displayMode||'dither';
+    $('#galleryModeLabel').textContent=displayModes[mode]?.name||displayModes.dither.name;
+    $('#galleryModeButton').disabled=syncing||busy;
     $('#galleryAdjust').disabled=syncing||busy;
   }
   async function paintPreview(b){
@@ -226,14 +251,14 @@ function initPersonalGallery(api) {
     button.innerHTML=syncing?syncLabel:current?ico('check')+' 使用中':syncLabel==='failed'?'重新同步':'同步到设备';
   }
   $('#galleryBack').onclick=()=>{if(!syncing&&!busy){++previewTicket;back('list');}};
-  preview.querySelectorAll('[data-display]').forEach(el=>el.onclick=async()=>{
-    const b=badge(selected),mode=el.dataset.display;if(!b||busy||syncing||b.displayMode===mode)return;
+  async function chooseDisplayMode(mode){
+    const b=badge(selected);if(!b||!displayModes[mode]||busy||syncing||b.displayMode===mode)return;
     busy=true;updateModes();updateButton();
     try{const a=adjustment(b),thumb=await thumbnail(b,a,mode);
       if(await saveBadge(b,{displayMode:mode,croppedImage:thumb})){syncLabel='';paintPreview(b);}
     }catch(e){toast('图片处理失败');}
     finally{busy=false;updateModes();updateButton();}
-  });
+  }
   $('#gallerySync').onclick=async()=>{
     if(syncing||busy||displayed(badge(selected)))return;
     if(!canConnect()){toast('请先连接设备');return;}
@@ -256,13 +281,25 @@ function initPersonalGallery(api) {
     endHold();
     const b=badge(selected);if(!b)return;
     screen='crop';draft=adjustment(b);openPage('gallery-crop');
-    crop.querySelector('.gallery-crop-bg').style.backgroundImage='url("'+(b.imageUrl||b.croppedImage).replace(/"/g,'%22')+'")';
     renderCrop();
+  }
+  function paintCropSurround(img,a){
+    const canvas=$('#galleryCropSurround'),w=width,h=height;
+    if(canvas.width!==w*3||canvas.height!==h*3){canvas.width=w*3;canvas.height=h*3;}
+    const ctx=canvas.getContext('2d'),swap=a.rotation%180!==0;
+    const iw=swap?img.height:img.width,ih=swap?img.width:img.height;
+    const scale=(a.mode==='fill'?Math.max:Math.min)(w/iw,h/ih)*a.zoom;
+    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();
+    ctx.translate(canvas.width/2+a.offsetX*w,canvas.height/2+a.offsetY*h);
+    ctx.rotate(a.rotation*Math.PI/180);ctx.scale(scale,scale);
+    ctx.drawImage(img,-img.width/2,-img.height/2);ctx.restore();
+    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(0,0,0,.38)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-over';
   }
   async function renderCrop(){
     const ticket=++cropTicket,b=badge(selected),a=draft;if(!b||!a)return;
     crop.querySelectorAll('[data-mode]').forEach(el=>{el.classList.toggle('chosen',el.dataset.mode===a.mode);el.setAttribute('aria-pressed',String(el.dataset.mode===a.mode));});
-    try{const img=await loadImage(b.imageUrl||b.croppedImage);if(ticket!==cropTicket)return;renderBadgeImage($('#galleryCropCanvas'),img,a);}
+    try{const img=await loadImage(b.imageUrl||b.croppedImage);if(ticket!==cropTicket)return;renderBadgeImage($('#galleryCropCanvas'),img,a);paintCropSurround(img,a);}
     catch(e){toast('图片加载失败');}
   }
   $('#galleryCropCancel').onclick=()=>{if(!busy){++cropTicket;draft=null;back('preview');}};
@@ -305,7 +342,7 @@ function initPersonalGallery(api) {
         }
         return;
       }
-      const id='personal-'+uid(),b={id,badgeId:id,badgeType:'personal',imageUrl,adjustment:defaults(),displayMode:'standard',sourceVersion:1,imageVersion:1,syncStatus:'unsynced'};
+      const id='personal-'+uid(),b={id,badgeId:id,badgeType:'personal',imageUrl,adjustment:defaults(),displayMode:'dither',sourceVersion:1,imageVersion:1,syncStatus:'unsynced'};
       b.croppedImage=await thumbnail(b,b.adjustment,b.displayMode);
       await store.put(b);const before=getBadges();setBadges([b,...before]);
       if(!persist()){setBadges(before);await store.remove(id);return;}
