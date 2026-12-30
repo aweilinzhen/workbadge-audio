@@ -239,7 +239,8 @@ const deepService=(()=>{
    if(step<3){r.step=step;r.status='processing';return}
    try{r.items=makeItems(r,files);r.insightCount=r.items.length}
    catch{r.status='failed';r.errorMessage='洞察生成失败，请稍后重试';return}
-   r.title=template(r.templateId).title||r.customPrompt.slice(0,32)+' · 专项分析';
+   r.title=files.length&&files.every(f=>f.isMockRecording)&&r.items[0]?.title
+    ?r.items[0].title:(template(r.templateId).title||r.customPrompt.slice(0,32)+' · 专项分析');
    r.completedAt=Date.now();r.contentVersion=1;r.status='completed';
   });
  }
@@ -262,7 +263,7 @@ const deepService=(()=>{
   change(reportId,r=>r.items.find(i=>i.id===itemId).messages.push({role:'user',text:question},{role:'assistant',text:answer}));
  }
  return {templates:availableTemplates,template,isAvailable:id=>availableIds.includes(id),latest,latestAuto,unread,markRead,ensureAuto,history,report,item,related,query,recordings,find,range,date,duration,create,advance,running,stages,
-  task:id=>report(id),rename:(id,title)=>change(id,r=>r.title=title),
+  task:id=>report(id),rename:(id,title)=>change(id,r=>{r.title=title;r.titleEdited=true}),
   remove(id){
    const data=store(),r=report(id);
    if(r?.legacy){

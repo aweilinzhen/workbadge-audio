@@ -123,10 +123,14 @@ const deep=(()=>{
    ${g.files.map(r=>{
     const [symbol,bg,ink]=historyIcons[r.templateId]||['sparkles','#F0F0F3','#777780'];
     const count=Number(r.recordingCount);
-    const meta=[r.templateName||'洞察',...(Number.isFinite(count)&&count>0?[count+'条录音']:[])];
+    const meta=[r.templateName||'洞察',...(Number.isFinite(count)&&count>0?[count+' 条录音']:[])];
+    const t=api.template(r.templateId);
+    const mockOnly=r.recordingIds?.length&&r.recordingIds.every(id=>api.find(id)?.isMockRecording);
+    const defaultTitle=mockOnly&&!r.legacy&&!r.mockHistory&&!r.titleEdited&&t&&[t.name,t.title].includes(r.title);
+    const title=defaultTitle?(r.items?.[0]?.title||r.title):r.title;
     return `<button class="overall-history-item" data-action="overall-version" data-value="${esc(r.id)}">
      <i class="di-history-icon" style="--history-bg:${bg};--history-ink:${ink}">${icon(symbol,22,1.8)}</i>
-     <span class="di-history-copy"><strong>${esc(r.title||r.templateName||'洞察')}</strong>
+     <span class="di-history-copy"><strong>${esc(title||r.templateName||'洞察')}</strong>
       <span class="di-history-meta"><span class="di-history-description">${esc(meta.join(' · '))}</span>${r.source==='auto'?'<span class="di-history-auto">自动生成</span>':''}${api.running(r)?'<span>生成中</span>':r.status==='failed'?'<span>生成失败</span>':''}</span></span>
      <time>${esc(r.fullDate.slice(11,16))}</time>${chev()}</button>`;
    }).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
