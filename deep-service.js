@@ -36,6 +36,38 @@ const deepService=(()=>{
   });
   return {anchor:Date.now(),reports,removed:[]};
  }
+ // Seed historical examples once in mock mode. Existing reports are never replaced.
+ function seedDemoHistory(data){
+  if(!recordingMock.enabled||scope()!=='personal'||data.demoHistoryVersion===1||!FILES.some(f=>f.isMockRecording))return false;
+  const examples=[
+   ['customer','客户需求与合作机会',0,35,[910002,910010,910003]],
+   ['talk','销售沟通中的改进建议',1,15,[910007,910008]],
+   ['all','近期工作重点与潜在风险',1,180,[910011,910014,910009]],
+   ['work','智能工卡项目进展分析',2,60,[910011,910014,910015]],
+   ['customer','客户价格异议分析',3,90,[910006,910007]],
+   ['all','产品需求与市场反馈',4,120,[910011,910012,910013]],
+   ['customer','企业客户跟进建议',6,45,[910003,910004,910009]]
+  ];
+  const now=Date.now(),today=new Date(now);today.setHours(0,0,0,0);
+  const additions=[];
+  examples.forEach(([templateId,title,days,minutes,ids],i)=>{
+   const when=new Date(now);
+   when.setDate(when.getDate()-days);
+   if(days===0)when.setTime(Math.max(+today,now-minutes*60000));
+   else when.setHours(17-Math.floor(minutes/60),minutes%60,0,0);
+   const files=ids.map(id=>FILES.find(f=>f.id===id&&f.isMockRecording)).filter(Boolean);
+   if(!files.length)return;
+   const createdAt=Math.min(now,Math.max(+when,...files.map(start)));
+   const id='mock-history-v1-'+i;
+   if(data.reports.some(r=>r.id===id))return;
+   const period=range('自定义',date(Math.min(...files.map(start))),date(createdAt));
+   const r={...period,id,source:'manual',mockHistory:true,templateId,templateName:template(templateId).name,title,
+    createdAt,completedAt:createdAt,status:'completed',
+    recordingIds:files.map(f=>f.id),recordingCount:files.length,totalDuration:duration(files),sources:files.map(f=>link(f)),customPrompt:'',contentVersion:1};
+   r.items=makeItems(r,files);r.insightCount=r.items.length;additions.push(r);
+  });
+  data.reports.push(...additions);data.demoHistoryVersion=1;return true;
+ }
  let account,db;
  function store(){
   if(account!==key()){
@@ -43,7 +75,7 @@ const deepService=(()=>{
    const data=raw?JSON.parse(raw):initial();
    if(!raw)localStorage.setItem(key(),JSON.stringify(data));
    // Upgrade only prototype reports; preserve user titles, IDs and legacy records.
-   let migrated=false;
+   let migrated=seedDemoHistory(data);
    for(const r of data.reports||[]){
     if(r.status!=='completed'||r.contentVersion===1)continue;
     const files=(r.recordingIds||[]).map(id=>FILES.find(f=>f.id===id)).filter(Boolean);

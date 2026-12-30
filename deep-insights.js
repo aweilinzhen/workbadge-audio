@@ -1,4 +1,5 @@
 Object.assign(icons,{
+ diCalendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
  diWork:'<rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4q0-1 1-1h6q1 0 1 1v3M2 12q10 5 20 0M12 13v3"/>',
  diUsers:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>',
  diTrend:'<path d="M2 18l7-7 4 4 9-10m-6 0h6v6"/>',
@@ -49,6 +50,7 @@ const deep=(()=>{
    </article></div>`).join('')}</div>
    <div class="overall-dots">${r.items.map((_,i)=>`<i class="${p.index===i?'active':''}"></i>`).join('')}</div>`;
  }
+ const rangeModes=['今天','近7天','近30天','本月','自定义'];
  const configCopy={
   all:['发现近期重点与变化趋势','例如，重点分析近期工作中的问题与改进方向。'],
   customer:['挖掘客户需求与潜在商机','例如，重点分析客户需求及后续跟进机会。'],
@@ -58,6 +60,7 @@ const deep=(()=>{
  function rangeLabel(d){
   if(!d.from||!d.to)return '';
   const from=d.from.split('-'),to=d.to.split('-');
+  if(d.from===d.to)return from.join('.');
   return from.join('.')+' – '+(from[0]===to[0]?to.slice(1).join('.'):to.join('.'));
  }
  function config(d){
@@ -65,8 +68,8 @@ const deep=(()=>{
   const copy=configCopy[t.id]||[t.description,t.promptPlaceholder];
   return header('新建洞察')+`<div class="di-scroll di-config">
    <button class="di-row di-template" data-action="overall-add"><i class="di-template-icon">${icon(t.icon,22)}</i><span><b>${esc(t.name)}</b><small>${esc(copy[0])}</small></span><em>切换${chev()}</em></button>
-   <section class="di-config-module"><div class="di-config-heading"><h3>时间范围</h3><span>${esc(rangeLabel(d))}</span></div>
-    <div class="di-modes">${['今天','近7天','近30天','本月','自定义'].map(m=>button('mode',m,m,'aria-pressed="'+(m===d.mode)+'"')).join('')}</div>
+   <section class="di-config-module"><div class="di-config-heading"><h3>时间范围</h3></div>
+    <button class="di-row di-source-row di-range-row" data-action="overall-range-open">${icon('diCalendar',22)}<span>${esc(d.mode)}</span><em>${esc(rangeLabel(d))}${chev()}</em></button>
    </section>
    <section class="di-config-module"><div class="di-config-heading"><h3>分析来源</h3></div>
     <button class="di-row di-source-row" data-action="overall-files">${icon('wave',22)}<span>${picked.length?'已选 '+picked.length+' 条录音':'选择录音'}</span><em>${picked.length?duration(api.duration(picked)):'未选择'}${chev()}</em></button>
@@ -108,11 +111,25 @@ const deep=(()=>{
    <footer>${primary('confirm-files','确认选择（'+p.temp.size+'）',!p.temp.size)}</footer></div>`;
  }
 
+ const historyIcons={
+  all:['sparkles','#F1EDFF','#8064D5'],
+  customer:['diUsers','#EAF2FF','#5686D9'],
+  talk:['diTalk','#E6F7F2','#34A68B'],
+  custom:['diPen','#FFF2E5','#DB9145']
+ };
  function history(){
   const groups=groupRecordingsByDate(api.history().map(r=>({...r,fullDate:formatRecordingTimestamp(new Date(r.createdAt))})));
-  return header('历史洞察')+'<div class="overall-history di-scroll">'+(groups.map(g=>`<section class="history-date-group"><h2>${g.heading}</h2><div class="overall-history-list">
-   ${g.files.map(r=>`<button class="overall-history-item" data-action="overall-version" data-value="${esc(r.id)}"><div><strong><span class="history-topic">${esc(r.title)}</span><span class="history-current">${r.source==='auto'?'自动生成':'手动创建'}</span></strong>
-   <p>${esc(r.templateName)} · ${brief(r)}</p><p>${r.fullDate.slice(11,16)} · ${r.recordingCount}条录音${api.running(r)?' · 生成中':r.status==='failed'?' · 生成失败':''}</p></div>${chev()}</button>`).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
+  return header('历史洞察')+'<div class="overall-history di-scroll">'+(groups.map(g=>`<section class="history-date-group"><h2>${esc(g.heading)}</h2><div class="overall-history-list">
+   ${g.files.map(r=>{
+    const [symbol,bg,ink]=historyIcons[r.templateId]||['sparkles','#F0F0F3','#777780'];
+    const count=Number(r.recordingCount);
+    const meta=[r.templateName||'洞察',...(Number.isFinite(count)&&count>0?[count+'条录音']:[])];
+    return `<button class="overall-history-item" data-action="overall-version" data-value="${esc(r.id)}">
+     <i class="di-history-icon" style="--history-bg:${bg};--history-ink:${ink}">${icon(symbol,22,1.8)}</i>
+     <span class="di-history-copy"><strong>${esc(r.title||r.templateName||'洞察')}</strong>
+      <span class="di-history-meta"><span class="di-history-description">${esc(meta.join(' · '))}</span>${r.source==='auto'?'<span class="di-history-auto">自动生成</span>':''}${api.running(r)?'<span>生成中</span>':r.status==='failed'?'<span>生成失败</span>':''}</span></span>
+     <time>${esc(r.fullDate.slice(11,16))}</time>${chev()}</button>`;
+   }).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
  }
  function links(p,all=false,limit=Infinity){
   const refs=api.related(current(p).id,all?null:card(p).id);
@@ -152,6 +169,18 @@ const deep=(()=>{
   const sheet=(title,body)=>`<div class="sheet-root gen-overlay di-mask" data-action="overall-mask"><section class="bottom-sheet gen-panel" role="dialog" aria-modal="true"><div class="sheet-grabber"></div><div class="gen-head"><h2>${title}</h2>${button('dismiss',icon('close',18),'','class="gen-close" aria-label="关闭"')}</div>${body}</section></div>`;
   if(p.modal==='related')return sheet('关联录音',links(p));
   if(p.modal==='templates')return sheet('选择洞察模板','<div class="gen-grid">'+api.templates().map(t=>`<div class="gen-card">${button('template','<i>'+icon(t.icon,24,1.8)+'</i><strong>'+t.name+'</strong><small>'+t.hint+'</small>',t.id,'class="gen-body"')}</div>`).join('')+'</div>');
+  if(p.modal==='ranges'){
+   const rows=rangeModes.map(mode=>{
+    const custom=mode==='自定义',selected=p.d.mode===mode;
+    const range=custom?(selected?rangeLabel(p.d):''):(()=>{
+     const r=api.range(mode);
+     return r.from===r.to?r.from.replaceAll('-','.'):rangeLabel(r);
+    })();
+    const marks=(selected?icon('check',18,2.3,'di-range-check'):'')+(custom?chev():'');
+    return button('mode','<span>'+mode+'</span><em>'+esc(range)+marks+'</em>',mode,'class="di-range-option" role="radio" aria-checked="'+selected+'"');
+   }).join('');
+   return sheet('选择时间范围','<div class="di-range-options" role="radiogroup" aria-label="时间范围">'+rows+'</div>');
+  }
   if(p.modal==='dates')return sheet('自定义时间范围',`<div class="di-dates">${['开始日期','结束日期'].map((s,i)=>`<label>${s}<input type="date" value="${i?p.d.to:p.d.from}" max="${api.date(Date.now())}"></label>`).join('')}</div>${primary('dates','确认')}`);
   const r=api.report(p.target);
   if(p.modal==='actions')return sheet('报告操作','<div class="di-actions">'+(r.status==='completed'?button('rename','重命名'):'')+(api.running(r)||!api.isAvailable(r.templateId)?'':button('again',r.status==='failed'?'修改配置':'再次生成'))+button('remove','删除')+'</div>');
@@ -199,8 +228,9 @@ const deep=(()=>{
   d.review=d.ids.size!==r.recordingIds.length;
  }
  function changeRange(p,range){
-  if(p.d.manual){p.pending=range;p.modal='replace'}
-  else{setRange(p.d,range);p.modal=''}
+  if(p.d.from===range.from&&p.d.to===range.to)Object.assign(p.d,range);
+  else setRange(p.d,range);
+  p.modal='';
  }
  let timer,voice;
  function monitor(){
@@ -303,11 +333,12 @@ const deep=(()=>{
       push(p,'config');y=0;p.d={customPrompt:''};setRange(p.d,api.range('近7天'));
      }
      p.d.templateId=v;p.modal='';break;
-    case 'mode':if(v==='自定义')p.modal='dates';else if(v!==p.d.mode)changeRange(p,api.range(v));break;
+    case 'range-open':p.modal='ranges';break;
+    case 'mode':if(!rangeModes.includes(v))return;
+     if(v==='自定义')p.modal='dates';else changeRange(p,api.range(v));break;
     case 'dates':{
      const next=api.range('自定义',...Array.from(document.querySelectorAll('.di-dates input'),el=>el.value));
-     if(next.from===p.d.from&&next.to===p.d.to){p.d.mode='自定义';p.modal=''}
-     else changeRange(p,next);
+     changeRange(p,next);
      break;
     }
     case 'apply':setRange(p.d,p.pending);p.modal='';break;
@@ -399,8 +430,11 @@ const deep=(()=>{
   const sheet=document.querySelector('.di-mask section');
   if(sheet){
    let y;
-   sheet.ontouchstart=e=>{y=sheet.scrollTop?null:e.touches[0].clientY};
-   sheet.ontouchend=e=>{if(y!=null&&e.changedTouches[0].clientY-y>65)action('dismiss')};
+   sheet.addEventListener('touchstart',e=>{y=sheet.scrollTop?null:e.touches[0]?.clientY},{passive:true});
+   sheet.addEventListener('touchend',e=>{
+    if(y!=null&&e.changedTouches[0]?.clientY-y>65)action('dismiss');
+    y=null;
+   },{passive:true});
   }
   document.querySelectorAll('.overall-history-item').forEach(el=>{
    let timeout,x,y;
