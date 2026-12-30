@@ -3,6 +3,10 @@ Object.assign(icons,{
  diUsers:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>',
  diTrend:'<path d="M2 18l7-7 4 4 9-10m-6 0h6v6"/>',
  diHeart:'<path d="M12 21 4 13C-2 6 6 0 12 6c6-6 14 0 8 7z"/>',
+ diSales:'<path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/>',
+ diTalk:'<path d="M4 4h16v12H9l-5 4V4zM8 8h8m-8 4h5"/>',
+ diSales:'<path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/>',
+ diTalk:'<path d="M4 4h16v12H9l-5 4V4zM8 8h8m-8 4h5"/>',
  diPen:'<path d="m3 21 5-1L21 7l-4-4L4 16zM14 6l4 4m-6 11h9"/>'
 });
 const deep=(()=>{
@@ -15,7 +19,7 @@ const deep=(()=>{
  const brief=r=>r.from?[r.from,r.to].map(v=>Number(v.slice(5,7))+'月'+Number(v.slice(8))+'日').join(' — '):actual(r);
  const art=()=>overallArtwork(overallInsightMocks['insight-adaptive'][0]);
  const current=p=>{
-  const report=api.report(p.id)||api.latest();
+  const report=api.report(p.id)||api.latestAuto();
   // Never pass a half range from a carousel card to the reader.
   return report?.from&&!report.to?{...report,from:null}:report;
  };
@@ -29,78 +33,134 @@ const deep=(()=>{
   document.querySelector('.app-shell').append(el);setTimeout(()=>el.remove(),2200);
  }
  function home(p){
-  const nav=header('深度洞察','<div class="overall-tools">'+button('history',icon('history',21),'','aria-label="历史洞察"')+button('add',icon('plus',23),'','aria-label="新建洞察"')+'</div>');
+  const nav=p.id?header('洞察结果'):header('深度洞察','<div class="overall-tools">'+button('history',icon('history',21),'','aria-label="历史洞察"')+button('add',icon('plus',23),'','aria-label="新建洞察"')+'</div>');
   const r=current(p),task=api.task(p.task);
-  if(r&&p.index>=r.items.length)p.index=0;
-  if(task&&!p.id&&task.status!=='completed'){
+  if(task&&p.id===task.id&&task.status!=='completed'){
    const failed=task.status==='failed';
    return nav+`<div class="di-empty ${failed?'':'di-pulse'}">${art()}<h2>${failed?task.errorMessage:'正在生成深度洞察'}</h2>
-    ${failed?primary('retry','重新生成')+button('edit','修改配置'):`<p>AI正在分析所选录音，完成后可在历史洞察中查看。</p><strong>${api.stages[task.step||0]}</strong>`}
-    ${r?button('previous','查看上一份报告 '+chev()):''}</div>`;
+    ${failed?primary('retry','重新生成')+button('edit','修改配置'):`<p>AI正在分析所选录音，完成后可在历史洞察中查看。</p><strong>${api.stages[task.step||0]}</strong>`}</div>`;
   }
-  if(!r){
-   const ok=api.recordings().some(f=>!f.status);
-   return nav+`<div class="di-empty">${art()}<h2>${ok?'发现录音背后的更多价值':'暂无可分析的录音'}</h2><p>${ok?'选择一段时间内的录音，让AI帮你发现关键主题、变化趋势、潜在问题与行动机会。':'完成录音转写后，即可创建深度洞察。'}</p>${ok?primary('add','创建首次洞察'):primary('exit','查看录音')}</div>`;
-  }
-  return nav+`<div class="overall-deck" tabindex="0">${r.items.map((c,i)=>`<div class="overall-slide"><button class="overall-card" style="--glow:${c.light}88;--ink:${c.ink};--tint:${c.light}36" data-action="overall-detail" data-value="${i}">${overallArtwork(c)}
-   <small>${esc(c.category||c.type||'')}</small><strong>${overallTitle(c)}</strong><span class="overall-copy">${esc(c.summary||c.text||'')}</span></button></div>`).join('')}</div>
+  if(!r)return nav+`<div class="di-empty">${art()}<h2>洞察正在积累中</h2><p>AI 将根据你近期的录音，自动发现值得关注的信息、潜在机会及行动建议。</p>${primary('add','新建洞察')}</div>`;
+  return nav+`<div class="overall-deck" tabindex="0">${r.items.map((c,i)=>`<div class="overall-slide"><article class="overall-card" style="--glow:${c.light}88;--ink:${c.ink};--tint:${c.light}36">
+   <button class="di-card-main" data-action="overall-detail" data-value="${i}">${overallArtwork(c)}
+   <small>${esc(c.category||c.type||'')}</small><strong>${overallTitle(c)}</strong><span class="overall-copy">${esc(c.summary||c.text||'')}</span><span class="di-view-detail">查看详情 ${chev()}</span></button>
+   <div class="di-card-meta">${button('related','关联 '+c.relatedRecordings.length+' 条录音 '+chev(),String(i))}
+   <time>${new Date(r.completedAt||r.createdAt).getMonth()+1}月${new Date(r.completedAt||r.createdAt).getDate()}日 ${new Date(r.completedAt||r.createdAt).toTimeString().slice(0,5)}</time></div>
+   </article></div>`).join('')}</div>
    <div class="overall-dots">${r.items.map((_,i)=>`<i class="${p.index===i?'active':''}"></i>`).join('')}</div>`;
+ }
+ const configCopy={
+  all:['发现近期重点与变化趋势','例如，重点分析近期工作中的问题与改进方向。'],
+  customer:['挖掘客户需求与潜在商机','例如，重点分析客户需求及后续跟进机会。'],
+  talk:['发现沟通问题与改进方向','例如，分析客户提出价格异议时的应对话术。'],
+  custom:['按照你的要求进行分析','请输入希望 AI 分析的内容。']
+ };
+ function rangeLabel(d){
+  if(!d.from||!d.to)return '';
+  const from=d.from.split('-'),to=d.to.split('-');
+  return from.join('.')+' – '+(from[0]===to[0]?to.slice(1).join('.'):to.join('.'));
  }
  function config(d){
   const t=api.template(d.templateId),files=available(d),picked=files.filter(f=>d.ids.has(f.id));
+  const copy=configCopy[t.id]||[t.description,t.promptPlaceholder];
   return header('新建洞察')+`<div class="di-scroll di-config">
-   <button class="di-row di-template" data-action="overall-add">${icon(t.icon,24)}<span><b>${t.name}</b><small>${t.description}</small></span><em>切换${chev()}</em></button>
-   <h3>时间范围</h3><div class="di-modes">${['今天','近7天','近30天','本月','自定义'].map(m=>button('mode',m,m,'aria-pressed="'+(m===d.mode)+'"')).join('')}</div>
-   <p>${actual(d)}</p><h3>分析来源</h3>
-   <button class="di-row" data-action="overall-files"><span>选择录音</span><em>${picked.length}条 · ${duration(api.duration(picked))}${chev()}</em></button>
-   <p>${!files.length?'当前时间范围内暂无可分析的录音，请调整时间范围。':'默认选中时间范围内已完成转写的录音。'}</p>
-   ${d.review?'<p class="di-warning">部分原录音已失效，请重新确认分析来源。</p>':''}
-   ${picked.length===1?'<p>建议选择多条录音，以获得更全面的洞察。</p>':''}
-   <h3>补充要求<small>${t.requireCustomPrompt?'必填':'选填'}</small></h3>
-   <div class="di-prompt"><textarea maxlength="500" placeholder="${t.promptPlaceholder}" aria-label="补充要求">${esc(d.customPrompt)}</textarea><output>${d.customPrompt.length}/500</output></div>
+   <button class="di-row di-template" data-action="overall-add"><i class="di-template-icon">${icon(t.icon,22)}</i><span><b>${esc(t.name)}</b><small>${esc(copy[0])}</small></span><em>切换${chev()}</em></button>
+   <section class="di-config-module"><div class="di-config-heading"><h3>时间范围</h3><span>${esc(rangeLabel(d))}</span></div>
+    <div class="di-modes">${['今天','近7天','近30天','本月','自定义'].map(m=>button('mode',m,m,'aria-pressed="'+(m===d.mode)+'"')).join('')}</div>
+   </section>
+   <section class="di-config-module"><div class="di-config-heading"><h3>分析来源</h3></div>
+    <button class="di-row di-source-row" data-action="overall-files">${icon('wave',22)}<span>${picked.length?'已选 '+picked.length+' 条录音':'选择录音'}</span><em>${picked.length?duration(api.duration(picked)):'未选择'}${chev()}</em></button>
+    ${!files.length?'<p>当前时间范围内暂无可分析的录音，请调整时间范围。</p>':''}
+    ${d.review?'<p class="di-warning">部分原录音已失效，请重新确认分析来源。</p>':''}
+   </section>
+   <section class="di-config-module"><div class="di-config-heading di-prompt-heading"><h3>${t.requireCustomPrompt?'分析要求':'补充要求'}</h3><small>${t.requireCustomPrompt?'必填':'选填'}</small></div>
+    <div class="di-prompt"><textarea maxlength="500" placeholder="${esc(copy[1])}" aria-label="${t.requireCustomPrompt?'分析要求':'补充要求'}">${esc(d.customPrompt)}</textarea><output>${d.customPrompt.length}/500</output></div>
+   </section>
   </div><footer>${primary('submit','开始洞察',!allowed(d))}</footer>`;
  }
- const results=p=>api.query(p.d).filter(f=>f.title.toLowerCase().includes(p.q.trim().toLowerCase()));
+ const searchKey=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+ const results=p=>{
+  const q=searchKey(p.q);
+  return api.query(p.d).filter(f=>{
+   if(!q)return true;
+   const title=searchKey(f.title);
+   if(title.includes(q))return true;
+   let index=0;
+   for(const char of title)if(char===q[index])index++;
+   return index===q.length;
+  });
+ };
  function selectedAll(p){const usable=results(p).filter(f=>!f.status);return usable.length&&usable.every(f=>p.temp.has(f.id))}
+ function recordingDuration(value){
+  const seconds=markerTimeSeconds(value),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;
+  const pad=n=>String(n).padStart(2,'0');
+  return (hours?hours+'小时':'')+(hours?pad(minutes):minutes)+'分'+pad(secs)+'秒';
+ }
  function list(p){
-  const matches=results(p);
-  return groupRecordingsByDate(matches.slice(0,p.limit)).map(g=>`<section class="recording-day-group"><h2 class="recording-day-title">${g.heading}</h2><div class="recording-day-list">
-   ${g.files.map(f=>`<button class="file-card" data-action="overall-toggle" data-value="${f.id}" aria-pressed="${p.temp.has(f.id)}" ${f.status?'disabled':''}><span class="batch-circle">${p.temp.has(f.id)?icon('check',15):''}</span>
-   <span class="batch-copy"><span class="file-title">${esc(f.title)}</span><span class="file-meta">${esc(f.fullDate.slice(5,16))} ｜ ${esc(f.duration)}</span></span>${f.status?'<small>'+esc(f.status)+'</small>':''}</button>`).join('')}</div></section>`).join('')+(matches.length>p.limit?button('more','加载更多'):!matches.length?'<p>没有匹配的录音</p>':'');
+  const matches=results(p),counts=new Map(groupRecordingsByDate(matches).map(g=>[g.key,g.files.length]));
+  return groupRecordingsByDate(matches.slice(0,p.limit)).map(g=>`<section class="recording-day-group"><h2 class="recording-day-title">${esc(g.heading)}（${counts.get(g.key)}）</h2><div class="recording-day-list">
+   ${g.files.map(f=>`<button class="file-card" data-action="overall-toggle" data-value="${f.id}" aria-pressed="${p.temp.has(f.id)}" ${f.status?'disabled':''}><span class="batch-circle">${p.temp.has(f.id)?icon('check',14,2.5):''}</span>
+   <span class="batch-copy"><span class="file-title">${esc(f.title)}</span><span class="file-meta">${esc(f.fullDate.slice(11,16))} ｜ ${recordingDuration(f.duration)}</span></span>${f.status?'<small>'+esc(f.status)+'</small>':''}</button>`).join('')}</div></section>`).join('')+(matches.length>p.limit?button('more','加载更多'):!matches.length?'<p>没有匹配的录音</p>':'');
  }
  function picker(p){
-  return `<div class="batch-page di-picker"><header>${button('back','取消')}<h1>选择录音</h1>${button('all',selectedAll(p)?'取消全选':'全选')}</header>
-   <label>${icon('search',18)}<input type="search" placeholder="搜索录音" value="${esc(p.q)}"></label><div class="batch-list di-scroll">${list(p)}</div>
+  return `<div class="batch-page di-picker"><header>${button('back',icon('back',23,2),'','aria-label="返回"')}<h1>选择录音</h1>${button('all',selectedAll(p)?'取消全选':'全选')}</header>
+   <label>${icon('search',18)}<input type="search" placeholder="搜索录音" aria-label="搜索录音标题" value="${esc(p.q)}"></label><p class="di-picker-note">${esc(rangeLabel(p.d))} · 共 ${available(p.d).length} 条录音</p><div class="batch-list di-scroll">${list(p)}</div>
    <footer>${primary('confirm-files','确认选择（'+p.temp.size+'）',!p.temp.size)}</footer></div>`;
  }
+
  function history(){
   const groups=groupRecordingsByDate(api.history().map(r=>({...r,fullDate:formatRecordingTimestamp(new Date(r.createdAt))})));
-  return header('历史洞察')+'<div class="overall-history di-scroll">'+(groups.map(g=>`<section class="history-date-group"><h2>${g.date.getFullYear()===new Date().getFullYear()?g.heading:g.key.replace(/-(\d+)-(\d+)/,'年$1月$2日')}</h2><div class="overall-history-list">
-   ${g.files.map(r=>`<button class="overall-history-item" data-action="overall-version" data-value="${esc(r.id)}"><div><strong><span class="history-topic">${esc(r.title)}</span><span class="history-current">${esc(r.templateName)}</span></strong>
-   <p>${brief(r)}</p><p>${r.fullDate.slice(11,16)}${api.running(r)?' 生成中':r.status==='failed'?' 生成失败':'生成'} ｜ ${r.recordingCount}条录音${r.status==='completed'?' ｜ '+r.insightCount+'个洞察':''}</p></div>${chev()}</button>`).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
+  return header('历史洞察')+'<div class="overall-history di-scroll">'+(groups.map(g=>`<section class="history-date-group"><h2>${g.heading}</h2><div class="overall-history-list">
+   ${g.files.map(r=>`<button class="overall-history-item" data-action="overall-version" data-value="${esc(r.id)}"><div><strong><span class="history-topic">${esc(r.title)}</span><span class="history-current">${r.source==='auto'?'自动生成':'手动创建'}</span></strong>
+   <p>${esc(r.templateName)} · ${brief(r)}</p><p>${r.fullDate.slice(11,16)} · ${r.recordingCount}条录音${api.running(r)?' · 生成中':r.status==='failed'?' · 生成失败':''}</p></div>${chev()}</button>`).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
  }
  function links(p,all=false,limit=Infinity){
   const refs=api.related(current(p).id,all?null:card(p).id);
-  return '<div class="di-links">'+(refs.slice(0,limit).map(s=>button('source',`<span>${esc(s.recordingName)}<small>${s.isAvailable?formatRecordingTimestamp(new Date(s.recordingTime)).slice(0,16)+(s.startOffset==null?'':' · '+pad(Math.floor(s.startOffset/60))+':'+pad(Math.floor(s.startOffset%60))):'原录音暂不可用'}</small></span>${s.isAvailable?chev():''}`,s.recordingId,s.isAvailable?'':'disabled')).join('')||'<p>原录音暂不可用</p>')+'</div>';
+  return '<div class="di-links">'+(refs.slice(0,limit).map(s=>button('source',`<span>${esc(s.recordingName)}<small>${s.isAvailable?formatRecordingTimestamp(new Date(s.recordingTime)).slice(0,16)+' · '+(api.find(s.recordingId)?.duration||''):'原录音暂不可用'}</small></span>${s.isAvailable?chev():''}`,s.recordingId,s.isAvailable?'':'disabled')).join('')||'<p>原录音暂不可用</p>')+'</div>';
  }
  function detail(p){
   const r=current(p),c=card(p);
-  const more=c.relatedRecordings.length>3?button('related','查看全部关联录音 '+chev()):'';
-  return header('洞察详情')+overallReport(c,`<div class="di-evidence">${brief(r)} · 关联${c.relatedRecordings.length}条录音</div>`,`<div class="di-related"><b>关联录音</b>${links(p,false,3)}${more}</div>`)+overallChatBar();
+  if(!c)return header('洞察详情')+'<div class="di-empty"><h2>洞察暂不可用</h2></div>';
+  const d=c.detail||deepContent.fallback(c,FILES);
+  const stamp=new Date(r.completedAt||r.createdAt);
+  const time=stamp.getMonth()+1+'月'+stamp.getDate()+'日 '+stamp.toTimeString().slice(0,5);
+  const refs=api.related(r.id,c.id);
+  const evidence=(d.evidence||[]).filter(e=>{
+   const f=FILES.find(x=>x.id===e.recordingId);
+   const s=f&&transcriptFor(f)[e.segmentIndex];
+   return !f||String(s?.text??s?.transcript??'')===e.quote;
+  }).map(e=>{
+   const available=!!api.find(e.recordingId);
+   const at=e.startOffset==null?'':String(Math.floor(e.startOffset/60)).padStart(2,'0')+':'+String(Math.floor(e.startOffset%60)).padStart(2,'0');
+   return '<button class="di-quote" data-action="overall-evidence" data-value="'+e.recordingId+':'+e.segmentIndex+'" '+(available?'':'disabled')+'><span>“'+esc(e.quote)+'”</span><small>'+esc(e.recordingName)+(at?' · '+at:'')+' '+chev()+'</small></button>';
+  }).join('');
+  const talk=d.talk?'<div class="di-reader-panel di-talk">'+
+   [['客户原话',d.talk.client.quote],['销售原话',d.talk.sales.quote],['存在问题',d.talk.problem],['推荐话术',d.talk.recommendation],['优化说明',d.talk.explanation]].map(([label,value])=>'<div class="'+(label==='推荐话术'?'di-recommend':'')+'"><h4>'+label+'</h4><p>'+esc(value)+'</p></div>').join('')+'</div>':'';
+  return header('洞察详情')+'<article class="di-reader di-scroll" data-report="'+esc(r.id)+'" data-card="'+esc(c.id)+'">'+
+   '<div class="di-reader-tags"><span>'+esc(r.templateName)+'</span><span>'+esc(c.category||c.type)+'</span></div>'+
+   '<h2>'+esc(c.title)+'</h2><p class="di-reader-meta">'+esc(actual(r))+' · 关联'+refs.length+'条录音</p>'+
+   '<div class="di-finding"><h3>'+icon('sparkles',19,1.8)+'核心发现</h3><p>'+esc(d.coreFinding)+'</p></div>'+
+   (d.analysis.length?'<section class="di-reader-panel"><h3>详细分析</h3>'+d.analysis.map((s,i)=>'<div class="di-analysis-row"><b>'+String(i+1).padStart(2,'0')+'</b><div><h4>'+esc(s.title)+'</h4><p>'+esc(s.text)+'</p></div></div>').join('')+'</section>':'')+
+   talk+(evidence?'<section class="di-reader-section"><h3>分析依据</h3>'+evidence+'</section>':'')+
+   (d.actions.length?'<section class="di-reader-panel"><h3>行动建议</h3><ul>'+d.actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></section>':'')+
+   (refs.length?'<section class="di-reader-section"><h3>关联录音（'+refs.length+'）</h3>'+links(p)+'</section>':'')+
+   '<footer class="di-reader-footer">AI 生成于 '+time+'<br>内容由 AI 生成，仅供参考</footer></article>';
  }
+
  function overlay(p){
   if(!p.modal)return '';
   const sheet=(title,body)=>`<div class="sheet-root gen-overlay di-mask" data-action="overall-mask"><section class="bottom-sheet gen-panel" role="dialog" aria-modal="true"><div class="sheet-grabber"></div><div class="gen-head"><h2>${title}</h2>${button('dismiss',icon('close',18),'','class="gen-close" aria-label="关闭"')}</div>${body}</section></div>`;
+  if(p.modal==='related')return sheet('关联录音',links(p));
   if(p.modal==='templates')return sheet('选择洞察模板','<div class="gen-grid">'+api.templates().map(t=>`<div class="gen-card">${button('template','<i>'+icon(t.icon,24,1.8)+'</i><strong>'+t.name+'</strong><small>'+t.hint+'</small>',t.id,'class="gen-body"')}</div>`).join('')+'</div>');
   if(p.modal==='dates')return sheet('自定义时间范围',`<div class="di-dates">${['开始日期','结束日期'].map((s,i)=>`<label>${s}<input type="date" value="${i?p.d.to:p.d.from}" max="${api.date(Date.now())}"></label>`).join('')}</div>${primary('dates','确认')}`);
   const r=api.report(p.target);
-  if(p.modal==='actions')return sheet('报告操作','<div class="di-actions">'+(r.status==='completed'?button('rename','重命名'):'')+(api.running(r)?'':button('again',r.status==='failed'?'修改配置':'再次生成'))+button('remove','删除')+'</div>');
+  if(p.modal==='actions')return sheet('报告操作','<div class="di-actions">'+(r.status==='completed'?button('rename','重命名'):'')+(api.running(r)||!api.isAvailable(r.templateId)?'':button('again',r.status==='failed'?'修改配置':'再次生成'))+button('remove','删除')+'</div>');
   const [title,body,action,text]=p.modal==='rename'?['重命名洞察报告',`<input class="di-name" maxlength="100" value="${esc(r.title)}">`,'save','保存']:p.modal==='remove'?['删除该洞察报告？','<p>删除后，该洞察报告及相关追问记录将无法恢复，原始录音不受影响。</p>','destroy','删除']:['修改时间范围？','<p>将重新选择新日期范围内的可用录音，覆盖手动选择。</p>','apply','确认'];
   return `<div class="confirm-overlay bin-mask" data-action="overall-mask"><div class="confirm-card" role="dialog" aria-modal="true"><h3>${title}</h3>${body}<div class="dialog-actions">${button('dismiss','取消')}${button(action,text,'',action==='destroy'?'class="bin-red"':'')}</div></div></div>`;
  }
  function view(){
   const p=cur();
-  if(p.screen==='home'&&p.task&&!p.id&&p.stack.at(-1)?.screen==='history'&&api.task(p.task)?.status==='completed')p.id=p.task;
+
   if(p.screen==='chat')return overallChatView(p,card(p),current(p));
   const body=({home:()=>home(p),config:()=>config(p.d),files:()=>picker(p),history,detail:()=>detail(p),sources:()=>header('分析来源')+'<div class="di-scroll">'+links(p,true)+'</div>',related:()=>header('关联录音')+'<div class="di-scroll">'+links(p)+'</div>'})[p.screen]();
   return '<section class="template-library-page overall-page di-page" '+(p.modal?'inert':'')+'>'+body+'</section>'+overlay(p);
@@ -146,6 +206,13 @@ const deep=(()=>{
  function monitor(){
   clearTimeout(timer);
   try{
+   const previousAuto=api.latestAuto()?.id;
+   api.ensureAuto();
+   const freshAuto=api.latestAuto()?.id!==previousAuto;
+   const homeEntry=document.querySelector('[data-action="overall-open"]');
+   if(freshAuto&&homeEntry&&api.unread()){
+    if(!homeEntry.querySelector('.di-unread'))homeEntry.insertAdjacentHTML('beforeend','<i class="di-unread" aria-label="有未查看的自动洞察"></i>');
+   }
    const jobs=api.history().filter(api.running);
    let changed=false,completed=false;
    for(const r of jobs){
@@ -154,16 +221,19 @@ const deep=(()=>{
     if(next.status==='completed')completed=true;
    }
    const p=cur();
-   if(changed&&p&&!p.modal&&(p.screen==='history'||p.screen==='home'&&!p.id)){
-    if(p.screen==='home'&&completed)p.index=0;
+   if(changed&&p&&!p.modal&&(p.screen==='history'||p.screen==='home')){
+    if(p.screen==='home'&&completed){
+     p.index=0;
+    }
     draw(top());
    }
+   if(freshAuto&&p?.screen==='home'&&!p.id&&!p.modal){draw();if(document.querySelector('.overall-deck'))api.markRead();}
    if(completed)notify('深度洞察已生成');
    if(jobs.length)timer=setTimeout(monitor,500);
   }catch{notify('洞察未保存，请检查本地存储')}
  }
  function submitted(p,r){
-  Object.assign(p,{screen:'home',stack:[],task:r.id,id:null,index:0,modal:''});
+  Object.assign(p,{screen:'home',task:r.id,id:r.id,index:0,modal:''});
   draw();monitor();
  }
  function ask(question){
@@ -180,10 +250,16 @@ const deep=(()=>{
   voice.start();
  }
  let origin=null;
- function source(p,id){
+ function source(p,id,segmentIndex=null){
   const f=api.find(id);
   if(!f)return notify('原录音暂不可用');
-  const ref=api.related(current(p).id,p.screen==='sources'?null:card(p).id).find(s=>s.recordingId===id);
+  let ref=api.related(current(p).id,p.screen==='sources'?null:card(p).id).find(s=>s.recordingId===id);
+  if(ref&&segmentIndex!==null){
+   const segment=transcriptFor(f)[segmentIndex];
+   const valid=(card(p)?.detail?.evidence||[]).some(s=>s.recordingId===id&&s.segmentIndex===segmentIndex&&s.quote===String(segment?.text??segment?.transcript??''));
+   if(!valid)return notify('原文已变更，请重新查看录音');
+   ref={...ref,segmentIndex,startOffset:segmentStartSeconds(segment)};
+  }
   if(!ref?.isAvailable)return notify('原录音暂不可用');
   origin={p,y:top(),f};
   if(f.deepTemporary)FILES.push(f);
@@ -207,10 +283,11 @@ const deep=(()=>{
  function action(a,v,e,b){
   try{
    if(a==='open'){
-    const task=api.history().find(api.running)?.id;
+    api.ensureAuto();
+    const task=null;
     state.sortOpen=state.menu=false;
     state.overallInsights={screen:'home',stack:[],index:0,id:null,task,scrollY:window.scrollY,listTop:document.querySelector('.file-list').scrollTop};
-    draw();monitor();return;
+    draw();if(api.latestAuto()&&document.querySelector('.overall-deck')){api.markRead();document.querySelectorAll('[data-action=overall-open] .di-unread').forEach(el=>el.remove());}monitor();return;
    }
    const p=cur();if(!p)return;
    let y=top();
@@ -221,6 +298,7 @@ const deep=(()=>{
     case 'dismiss':p.modal='';break;
     case 'add':p.modal='templates';break;
     case 'template':
+     if(!api.isAvailable(v))return;
      if(p.screen!=='config'){
       push(p,'config');y=0;p.d={customPrompt:''};setRange(p.d,api.range('近7天'));
      }
@@ -253,9 +331,9 @@ const deep=(()=>{
     case 'history':push(p,'history');y=0;break;
     case 'version':{
      const r=api.report(v);if(!r)return;
-     push(p,'home');p.id=r.status==='completed'?v:null;p.task=v;y=0;break;
+     push(p,'home');p.id=v;p.task=v;y=0;break;
     }
-    case 'previous':push(p,'home');p.id=api.latest().id;break;
+    case 'previous':push(p,'home');p.id=api.latestAuto()?.id||null;break;
     case 'retry':return submitted(p,api.regenerate(p.task));
     case 'edit':case 'again':edit(p,api.report(a==='again'?p.target:p.task));y=0;break;
     case 'rename':case 'remove':p.modal=a;break;
@@ -265,10 +343,17 @@ const deep=(()=>{
      api.rename(p.target,title);p.modal='';break;
     }
     case 'destroy':api.remove(p.target);p.modal='';break;
-    case 'sources':case 'related':case 'detail':
-     p.id=current(p).id;if(a==='detail')p.index=Number(v);
-     push(p,a);y=0;break;
+    case 'related':
+     if(!current(p))return;
+     if(v!=='')p.index=Number(v);
+     p.modal='related';break;
+    case 'sources':case 'detail':{
+     const r=current(p);if(!r)return;
+     push(p,a);p.id=r.id;if(a==='detail'||a==='related'&&v!=='')p.index=Number(v);
+     y=0;break;
+    }
     case 'source':return source(p,Number(v));
+    case 'evidence':{const [id,index]=v.split(':').map(Number);return source(p,id,index)}
     case 'chat-send':return ask(v);
     case 'chat-open':case 'chat-voice':
      if(p.screen!=='chat'){push(p,'chat');draw(1e7)}
@@ -287,6 +372,18 @@ const deep=(()=>{
  }
  function bind(p){
   bindOverallDeck(p);
+  document.querySelectorAll('.di-page .overall-card').forEach(el=>{
+   el.addEventListener('click',e=>{if(!e.target.closest('button'))el.querySelector('.di-card-main')?.click()});
+  });
+  const reader=document.querySelector('.di-reader');
+  if(reader){
+   const route='#insight-detail='+encodeURIComponent(reader.dataset.report)+'/'+encodeURIComponent(reader.dataset.card);
+   if(location.hash!==route)window.history.replaceState(null,'',route);
+   const key='jeetoo.reader-scroll:'+route;
+   reader.addEventListener('scroll',()=>sessionStorage.setItem(key,String(reader.scrollTop)),{passive:true});
+  }else if(location.hash.startsWith('#insight-detail=')){
+   window.history.replaceState(null,'',location.pathname+location.search);
+  }
   const dates=document.querySelectorAll('.di-dates input');
   if(dates.length){
    dates[0].oninput=()=>{dates[1].min=dates[0].value};
@@ -326,10 +423,27 @@ const deep=(()=>{
   if(!page)return;
   const vv=window.visualViewport;
   page.style.height='calc(100% - '+Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px)';
-  if(document.activeElement.matches('.di-prompt textarea'))document.activeElement.scrollIntoView({block:'nearest'});
+  if(document.activeElement.matches('.di-prompt textarea')){
+   const area=document.activeElement,scroll=area.closest('.di-config');
+   if(scroll){
+    const a=area.getBoundingClientRect(),b=scroll.getBoundingClientRect();
+    if(a.bottom>b.bottom-12)scroll.scrollTop+=a.bottom-b.bottom+12;
+    else if(a.top<b.top+12)scroll.scrollTop-=b.top+12-a.top;
+   }
+  }
  }
  window.visualViewport?.addEventListener('resize',fit);
  window.addEventListener('offline',monitor);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)monitor()});
- return {view,bind,action,ask,resume,monitor};
+ function restore(){
+  if(!location.hash.startsWith('#insight-detail='))return;
+  try{
+   const [id,cardId]=location.hash.slice(16).split('/').map(decodeURIComponent);
+   const r=api.report(id),index=r?.items.findIndex(c=>c.id===cardId)??-1;
+   if(!r||index<0)throw Error('missing');
+   state.overallInsights={screen:'detail',id,task:id,index,modal:'',stack:[{screen:'home',id:r.source==='auto'?null:id,task:id,index,y:0}],scrollY:0,listTop:0};
+   requestAnimationFrame(()=>{const el=document.querySelector('.di-reader');if(el)el.scrollTop=Number(sessionStorage.getItem('jeetoo.reader-scroll:'+location.hash)||0)});
+  }catch{window.history.replaceState(null,'',location.pathname+location.search)}
+ }
+ return {view,bind,action,ask,resume,monitor,restore};
 })();

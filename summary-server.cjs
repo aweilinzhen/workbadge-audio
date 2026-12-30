@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const insightTemplates = require('./insight-templates.js');
 const templates = require('./recommended.js');
 const {JEETOO_CHAT_URL, JEETOO_MODEL, JEETOO_API_KEY, PORT=8080} = process.env;
-const assets = new Map(['/index.html','/badge-editor.html','/recommended.js','/insight-templates.js','/customer-insight.js','/insight-mock.js','/insights.js','/recording-content.js','/recycle-bin.js','/batch-recordings.js','/deep-service.js','/deep-insights.js','/deep-insights.css'].map(path=>[path,path.slice(1)]));
+const assets = new Map(['/index.html','/badge-editor.html','/recommended.js','/insight-templates.js','/customer-insight.js','/insight-mock.js','/insights.js','/recording-content.js','/recording-mock.js','/recycle-bin.js','/batch-recordings.js','/deep-service.js','/deep-content.js','/deep-insights.js','/deep-insights.css'].map(path=>[path,path.slice(1)]));
 assets.set('/','index.html');
 assets.set('/badge-gallery.js','badge-gallery.js');
 assets.set('/badge-gallery.css','badge-gallery.css');

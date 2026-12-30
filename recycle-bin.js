@@ -22,15 +22,27 @@ const recycleBin=(()=>{
    const file={id:-(i+10001),title,duration,ai,date:formatRecordingDate(recorded),fullDate:formatRecordingTimestamp(recorded)};
    return {file,deletedAt,expiresAt:deletedAt+retentionDays*day};
   });
+  const storageKey='jeetoo.mock-recording-trash.v1';
+  if(recordingMock.enabled){
+   try{
+    const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');
+    if(Array.isArray(stored))rows.push(...stored.filter(r=>r?.file?.isMockRecording&&!rows.some(x=>x.file.id===r.file.id)));
+   }catch{}
+  }
+  function persist(){
+   if(!recordingMock.enabled)return;
+   try{localStorage.setItem(storageKey,JSON.stringify(rows.filter(r=>r.file.isMockRecording)));}catch{}
+  }
   function list(){
    rows=rows.filter(r=>expiry(r)>Date.now());
+   persist();
    return rows.slice();
   }
   function take(ids){
    const selected=new Set(ids);
    const files=list().filter(r=>selected.has(r.file.id)).map(r=>r.file);
    rows=rows.filter(r=>!selected.has(r.file.id));
-   return files;
+   persist();return files;
   }
   function move(ids){
    const files=ids.map(id=>FILES.find(f=>f.id===id&&!f.transfer));
@@ -42,7 +54,7 @@ const recycleBin=(()=>{
    rows=moved.concat(rows);
    return list();
   }
-  return {list,move,restore:take,remove:take,clear(){rows=[]}};
+  return {list,move,restore:take,remove:take,clear(){rows=[];persist()}};
  }
  const api=mockApi();
  let rows=api.list(),active=false,dialog='',busy=false,timer;

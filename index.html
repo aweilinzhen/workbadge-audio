@@ -1634,6 +1634,7 @@ body.drawer-open{position:fixed;top:var(--drawer-scroll-offset,0px);left:0;right
 <script src="./insight-mock.js"></script>
 <script src="./insights.js"></script>
 <script src="./recording-content.js"></script>
+<script src="./recording-mock.js"></script>
 <script src="./recommended.js"></script>
 <script>
 const icons = {
@@ -1702,12 +1703,15 @@ function icon(name, size=24, strokeWidth=1.9, extra='') {
 function formatRecordingTimestamp(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}:${String(date.getSeconds()).padStart(2,'0')}`;}
 function formatRecordingDate(date){return `${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;}
 const firstRecordingCreatedAt=new Date();
-const FILES = [
+const legacyFiles = [
  {id:1, title:'English Language Transcription and Summary Testing',date:formatRecordingDate(firstRecordingCreatedAt),fullDate:formatRecordingTimestamp(firstRecordingCreatedAt),duration:'00:00:13',ai:true},
  {id:2, title:'录音产品设计简化与功能精简讨论',date:'09-24 18:06',fullDate:'2026-09-24 18:06:49',duration:'00:00:21',ai:true},
  {id:3, title:'2026-09-24 18:06:33',date:'09-24 18:06',fullDate:'2026-09-24 18:06:33',duration:'00:00:05',ai:false},
  customerInsightDemoFile,
 ];
+const suppliedFiles=Array.isArray(globalThis.JEETOO_RECORDINGS)?globalThis.JEETOO_RECORDINGS:[];
+const retainedLegacy=legacyFiles.filter(f=>localStorage.getItem('jeetoo.recording-content.v1:'+f.id)||localStorage.getItem('jeetoo.recording-transcript.v1:'+f.id));
+const FILES=recordingMock.load(recordingMock.enabled?[...retainedLegacy,...suppliedFiles]:[...legacyFiles,...suppliedFiles]);
 const MOCK_TRANSCRIPT_SEGMENTS=[{time:'00:01',speaker:'说话人 01',text:'这周末天气好像不错，我想带家人去海边露营。需要准备帐篷、折叠椅、防潮垫，还有一些吃的喝的。最好周六上午出发，避开中午最热的时候。晚上可以在海边看看日落，第二天睡醒再慢慢回来。'},{time:'00:14',speaker:'说话人 01',text:'我们可以把核心的录音和智能问答保留下来，让操作更清晰，第一次使用也能很快上手。'}];
 const MOCK_RECORDING_SUMMARY={topic:'录音产品设计简化与功能精简，围绕录音和 AI 问答等核心场景，提升产品易用性。',conclusions:['聚焦录音、转写和智能问答等主要能力。','精简低频功能与复杂操作流程，降低使用门槛。','后续围绕核心场景继续优化交互体验。'],actions:['梳理现有功能并确定精简优先级。','进一步完善核心录音与 AI 交互流程。'],mindMap:'核心体验 → 录音记录 → 内容转写 → AI 总结与问答'};
 const recordingContentStorageKey=(fileId)=>'jeetoo.recording-content.v1:'+fileId;
@@ -1726,7 +1730,7 @@ const speakerRenameSettingsStorageKey=(fileId,speakerId)=>`jeetoo.recording-spea
 function savedSpeakerRenameSettings(fileId,speakerId){try{const value=JSON.parse(localStorage.getItem(speakerRenameSettingsStorageKey(fileId,speakerId))||'null');return value&&typeof value==='object'?value:{};}catch{return {};}}
 function segmentSpeakerId(segment){const id=segment?.speaker_id??segment?.speakerId??segment?.speaker;return id===undefined||id===null||String(id).trim()===''?null:String(id);}
 function recordingSpeakerEntries(file,segments=transcriptFor(file)){
- const seen=new Set();return segments.map(segmentSpeakerId).filter(source=>{if(source===null||seen.has(source))return false;seen.add(source);return true;}).map((source,index)=>({source,defaultName:`发言人 ${index+1}`}));
+ const seen=new Set();return segments.map(segmentSpeakerId).filter(source=>{if(source===null||seen.has(source))return false;seen.add(source);return true;}).map((source,index)=>({source,defaultName:file.isMockRecording?source:`发言人 ${index+1}`}));
 }
 function savedRecordingSpeakerNames(file){try{const value=JSON.parse(localStorage.getItem(speakerNamesStorageKey(file.id))||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
 function recordingSpeakerName(file,source){const id=source===undefined||source===null?null:String(source),entry=recordingSpeakerEntries(file).find(item=>item.source===id);if(!entry)return id||'未知发言人';const saved=savedRecordingSpeakerNames(file)[id];return typeof saved==='string'&&saved.trim()?saved.trim():entry.defaultName;}
@@ -1865,7 +1869,7 @@ function runAudioImportProgress(id){
 }
 // Each illustration shares the same light source and coordinate system.
 function overallArtwork(theme){
- const id='overview-'+theme.shape;
+ const id='overview-'+String(theme.id||theme.shape).replace(/[^a-zA-Z0-9_-]/g,'');
  const paint=`url(#${id}-face)`,bead=`url(#${id}-bead)`;
  const star=(x,y,r,fill='white')=>`<path transform="translate(${x} ${y}) scale(${r/20})" fill="${fill}" d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20"/>`;
  const node=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+4}" fill="#fff" opacity=".48"/><circle cx="${x}" cy="${y}" r="${r}" fill="${bead}"/>`;
@@ -2000,7 +2004,7 @@ function filesView(){
  const transferCards=audioImportActive?'':transferring.map(transferFileCard).join('');
  const toolbar=state.searchOpen?`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><form class="home-search-form" data-action="search-submit" role="search">${icon('search',20,2)}<input id="home-search-input" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="${t.search}" autocomplete="off"><button type="button" data-action="search-close" aria-label="${t.close}">${icon('close',18,2)}</button></form></div>`:`<div class="home-toolbar"><div class="home-toolbar-leading"><button class="home-icon-button" data-action="sidebar-open" aria-label="${t.openMenu}">${icon('menuLines',22,2)}</button></div><button class="device-chip" data-action="menu" aria-expanded="${state.menu}">${icon('device',20,1.7)}<span>${escapeHtml(deviceDisplayName(state.device))}</span><i class="device-online-dot" aria-label="${state.profile.language==='English'?'Connected':state.profile.language==='日本語'?'接続済み':'已连接'}"></i>${icon('down',16,2,state.menu?'chevron-open':'')}</button><div class="home-toolbar-actions"><button class="home-icon-button" data-action="search-open" aria-label="${t.search}">${icon('search',21,2)}</button></div></div>`;
  const emptyCopy=query?(state.profile.language==='English'?'No matching recordings':state.profile.language==='日本語'?'一致する録音はありません':'没有找到匹配的录音'):(state.profile.language==='English'?'No recordings':state.profile.language==='日本語'?'録音はありません':'暂无录音文件');
- return `<header class="device-section">${toolbar}${state.searchOpen?'':menu}</header><section class="files-section"><div class="files-heading"><div class="sort-wrap"><h1><button class="sort-heading-button" data-action="sort" aria-expanded="${state.sortOpen}"><span>${t.files}</span>${icon('down',17,2.1)}</button></h1>${sort}</div><div class="files-actions"><button class="files-action overall-open" data-action="overall-open" aria-label="洞察">${icon('sparkles',16,2)}<span>洞察</span></button></div></div>${importInput}<div class="file-list">${importItems}${cards}${transferCards||(!cards&&!importItems?`<p class="empty-note" id="file-search-empty">${emptyCopy}</p>`:'')}</div></section>${fileListActionView()}`;
+ return `<header class="device-section">${toolbar}${state.searchOpen?'':menu}</header><section class="files-section"><div class="files-heading"><div class="sort-wrap"><h1><button class="sort-heading-button" data-action="sort" aria-expanded="${state.sortOpen}"><span>${t.files}</span>${icon('down',17,2.1)}</button></h1>${sort}</div><div class="files-actions"><button class="files-action overall-open" data-action="overall-open" aria-label="洞察">${icon('sparkles',16,2)}<span>洞察</span>${deepService.unread()?'<i class="di-unread" aria-label="有未查看的自动洞察"></i>':''}</button></div></div>${importInput}<div class="file-list">${importItems}${cards}${transferCards||(!cards&&!importItems?`<p class="empty-note" id="file-search-empty">${emptyCopy}</p>`:'')}</div></section>${fileListActionView()}`;
 }
 const transferModes={
  '4g':{label:'4G',status:'4G 上传中',speed:'128 KB/s',glyph:'signal',description:'通过移动网络上传云端。'},
@@ -2762,7 +2766,7 @@ function recordingContentEditorView(file){
 }
 function transcriptTabMarkup(file,transcriptSegments){
  const duration=markerTimeSeconds(file.duration)||21, elapsed=Math.floor(Math.min(state.playSeconds,duration)), mm=String(Math.floor(elapsed/60)).padStart(2,'0'), ss=String(elapsed%60).padStart(2,'0');
-  return `<div class="transcript-player"><button class="play-button" data-action="recording-play">${icon(state.playing?'pause':'play',20)}</button><div class="transcript-clock">${mm}:${ss}<span> / ${file.duration.slice(3)}</span></div><div class="transcript-wave">${[10,18,13,24,32,22,15,30,39,24,15,29,35,20,13,27,36,21,14,25,32,18,12,29,37,23,15,27].map((v,i)=>`<i style="height:${v}px;${i<Math.floor(elapsed/duration*28)?'background:#17191d':''}"></i>`).join('')}</div><button class="speed-chip" data-action="playback-rate">${state.playbackRate.toFixed(1)}×</button></div>
+  return `<div class="transcript-player"><button class="play-button" data-action="recording-play">${icon(state.playing?'pause':'play',20)}</button><div class="transcript-clock">${mm}:${ss}<span> / ${duration>=3600?file.duration:file.duration.slice(3)}</span></div><div class="transcript-wave">${[10,18,13,24,32,22,15,30,39,24,15,29,35,20,13,27,36,21,14,25,32,18,12,29,37,23,15,27].map((v,i)=>`<i style="height:${v}px;${i<Math.floor(elapsed/duration*28)?'background:#17191d':''}"></i>`).join('')}</div><button class="speed-chip" data-action="playback-rate">${state.playbackRate.toFixed(1)}×</button></div>
   ${transcriptSegments.map((segment,index)=>{const speakerId=segmentSpeakerId(segment),name=recordingSegmentSpeakerName(file,segment,index),chip=speakerId===null?`<span class="speaker-chip">${escapeHtml(name)}</span>`:`<button type="button" class="speaker-chip speaker-chip-button" data-action="recording-speaker-rename-open" data-value="${index}" data-speaker-id="${escapeHtml(speakerId)}" aria-label="命名发言人：${escapeHtml(name)}">${escapeHtml(name)}</button>`;return `<article class="transcript-card" data-transcript-index="${index}"><div class="transcript-meta">${escapeHtml(formatSegmentTimestamp(segment))} <span style="color:#c4c6cc">│</span>${chip}</div><p>${escapeHtml(segment.text??segment.transcript??'')}</p></article>`;}).join('')}`;
 }
 function recordingView(){
@@ -2878,6 +2882,7 @@ function renderModal(){
 }
 const recordingTabOffsets=new Map();
 function render(preserveAiScroll=false){
+ recordingMock.persist(FILES);
  const previousList=document.querySelector('.file-list');
  const previousTop=previousList?.scrollTop||0;
  const keepList=previousList&&(state.sortOpen||document.querySelector('.batch-toast'));
@@ -3092,8 +3097,8 @@ document.addEventListener('click',(e)=>{
    state.voiceActive=false;if(value!=='attachments'){state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;}break;
   case 'close-recording':state.outputDetail=null;state.outputSheet=null;state.outputConfig=null;state.insightPicker=false;discardRetranscriptionSelection();releaseRecordingSnippetAudio();state.recordingSpeakerPage=false;state.recordingEditOpen=false;state.recordingEditDraft=null;state.recordingEditConfirmLeave=false;state.recordingId=null;state.aiDraft='';state.detail=null;state.playing=false;state.voiceActive=false;state.recordingActionsOpen=false;state.recordingDialog=null;state.noteEditorOpen=false;state.noteEditingId=null;state.noteDeleteId=null;state.photoActionId=null;state.photoDeleteId=null;state.previewPhoto=null;clearInterval(playbackTimer);if(deep.resume())return;break;
   case 'open-recording':state.recordingId=state.detail;state.detailTab='transcript';state.detail=null;break;
-  case 'recording-play':if(recordingSnippetAudio){if(recordingSnippetAudio.paused)recordingSnippetAudio.play().catch(()=>{});else recordingSnippetAudio.pause();}else{state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.recordingId);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);}break;
-  case 'play':state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.detail);const total=Number(file?.duration.split(':').pop())||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);break;
+  case 'recording-play':if(recordingSnippetAudio){if(recordingSnippetAudio.paused)recordingSnippetAudio.play().catch(()=>{});else recordingSnippetAudio.pause();}else{state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.recordingId);const total=markerTimeSeconds(file?.duration)||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);}break;
+  case 'play':state.playing=!state.playing;if(state.playing){const file=FILES.find(item=>item.id===state.detail);const total=markerTimeSeconds(file?.duration)||21;clearInterval(playbackTimer);playbackTimer=window.setInterval(()=>{state.playSeconds++;if(state.playSeconds>=total){state.playSeconds=0;state.playing=false;clearInterval(playbackTimer);}render();},Math.max(180,1000/state.playbackRate));}else clearInterval(playbackTimer);break;
   case 'playback-rate':state.playbackRate=state.playbackRate>=2?1:state.playbackRate+.25;if(state.playing){clearInterval(playbackTimer);state.playing=false;}break;
   case 'outline-toggle':state.outlineCollapsed=!state.outlineCollapsed;break;
   case 'voice-toggle':state.voiceActive=!state.voiceActive;showRecordingToast(state.voiceActive?'语音输入演示中…':'已结束语音输入演示');render();return;
@@ -3408,7 +3413,7 @@ document.addEventListener('keydown',(e)=>{
  if(card&&e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();state.accountPage=true;render();}
 });
 </script><script src="./recycle-bin.js"></script><script src="./batch-recordings.js"></script>
-<script src="./deep-service.js"></script><script src="./deep-insights.js"></script><script>
+<script src="./deep-content.js"></script><script src="./deep-service.js"></script><script src="./deep-insights.js"></script><script>
 if(['#device','#sheet'].includes(location.hash)){state.deviceDetail=true;if(location.hash==='#sheet'){state.deviceTransferDraft=state.deviceTransferMode||'direct';state.deviceDialog='transfer';}}
 if(location.hash.startsWith('#share=')){
  try{
@@ -3441,7 +3446,7 @@ if(location.hash.startsWith('#share=')){
    }
   };
  }catch{document.getElementById('content').textContent='分享链接无效';}
-}else {render();deep.monitor();}
+}else {deepService.ensureAuto();deep.restore();render();deep.monitor();}
 
 
 </script></body></html>
