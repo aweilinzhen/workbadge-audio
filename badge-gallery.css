@@ -55,16 +55,19 @@
 .gallery-action-sheet button { width:100%; display:flex; justify-content:center; align-items:center; gap:8px; border:0; background:transparent; color:#171717; font-size:16px; padding:15px; }
 .gallery-action-sheet #galleryReplace { border-bottom:1px solid #efeff1; }
 .gallery-action-sheet #galleryDelete { color:#f05252; }
-.gallery-mode-sheet h2 { margin:0 0 14px; text-align:center; color:#171717; font-size:18px; font-weight:650; }
-.gallery-mode-options { border-radius:16px; overflow:hidden; background:#f6f6f8; }
-.gallery-mode-options button { display:flex; justify-content:space-between; align-items:center; text-align:left; gap:12px; padding:15px 16px; }
-.gallery-mode-options button + button { border-top:1px solid #e5e5e8; }
-.gallery-mode-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.gallery-mode-sheet { background:#f2f3f6; padding:10px 20px calc(18px + var(--safe-bottom)); }
+.gallery-mode-sheet h2 { margin:0 0 16px; text-align:center; color:#171717; font-size:18px; font-weight:650; }
+.gallery-mode-options { display:grid; gap:12px; }
+.gallery-mode-options button { display:flex; justify-content:space-between; align-items:center; text-align:left; gap:12px; padding:16px; border:1px solid transparent; border-radius:16px; background:#fff; }
+.gallery-mode-options button[aria-checked="true"] { border-color:#171717; }
+.gallery-mode-copy { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .gallery-mode-copy strong { font-size:16px; font-weight:550; }
-.gallery-mode-copy small { color:#77777e; font-size:13px; line-height:1.45; font-weight:400; }
+.gallery-mode-copy small { color:#77777e; font-size:14px; line-height:1.45; font-weight:400; }
 .gallery-mode-radio { width:22px; height:22px; flex:none; display:grid; place-items:center; border:1.5px solid #bfc0c6; border-radius:50%; }
-.gallery-mode-options [aria-checked="true"] .gallery-mode-radio { background:#171717; border-color:#171717; }
+.gallery-mode-options [aria-checked="true"] .gallery-mode-radio { background:#34b779; border-color:#34b779; }
 .gallery-mode-options [aria-checked="true"] .gallery-mode-radio::after { content:''; width:9px; height:5px; border:solid white; border-width:0 0 2px 2px; transform:rotate(-45deg) translateY(-1px); }
+.gallery-mode-sheet .gallery-mode-save { height:52px; margin-top:20px; padding:0 16px; border-radius:26px; background:#080808; color:white; font-size:16px; font-weight:550; }
+.gallery-mode-sheet .gallery-mode-save:disabled { opacity:.65; }
 #confirmOverlay.gallery-danger-confirm #confirmAccept { color:#e14343; background:#fff0f0; }
 @media (max-height:480px) {
   #manager .nav, .gallery-nav { height:48px; }

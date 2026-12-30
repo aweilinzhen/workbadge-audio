@@ -1505,7 +1505,7 @@ body.drawer-open{position:fixed;top:var(--drawer-scroll-offset,0px);left:0;right
 .gen-overlay .gen-panel:has(.gen-analysis-config){display:flex;flex-direction:column;overflow:hidden;max-height:90dvh;padding-bottom:0}
 .gen-panel:has(.gen-analysis-config) .gen-fixed{position:relative;top:auto;flex:none}
 .gen-panel:has(.gen-analysis-config){
- --analysis-surface:#fff;--analysis-field:#f6f6f8;--analysis-text:#171717;
+ --analysis-surface:#fff;--analysis-field:#f6f6f8;--analysis-text:#1A1A1A;
  --analysis-muted:#88888f;--analysis-primary:#171717;--analysis-on-primary:#fff;
  --analysis-selected-bg:#efe9fc;--analysis-selected-text:#704ac5;
  background:var(--analysis-surface);color:var(--analysis-text);color-scheme:light;
@@ -1514,17 +1514,33 @@ body.drawer-open{position:fixed;top:var(--drawer-scroll-offset,0px);left:0;right
 .gen-panel:has(.gen-analysis-config) :is(.gen-lang,.gen-text,.gen-close){background:var(--analysis-field);color:var(--analysis-text)}
 .gen-analysis-config{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .gen-analysis-config .gen-text textarea{overflow-y:auto;overscroll-behavior:contain}
-.gen-analysis-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
-.gen-analysis-tags button{min-width:0;min-height:36px;white-space:nowrap;padding:9px 3px;font-size:13px;background:var(--analysis-field);color:var(--analysis-text);transition:background-color .18s ease,color .18s ease}
-.gen-analysis-tags button[aria-pressed=true]{background:var(--analysis-selected-bg);color:var(--analysis-selected-text)}
-.gen-analysis-notice{font-size:13px;color:var(--analysis-muted);margin:4px 0 8px}
-.gen-analysis-footer{flex:none;padding:12px 0 max(20px,env(safe-area-inset-bottom));background:inherit}
+.gen-analysis-footer{flex:none;padding:20px 0 max(20px,env(safe-area-inset-bottom));background:inherit}
 .gen-analysis-footer .gen-start{position:static;background:var(--analysis-primary);color:var(--analysis-on-primary)}
 :is([data-theme="dark"],.dark) .gen-panel:has(.gen-analysis-config){
  --analysis-surface:#202024;--analysis-field:#303036;--analysis-text:#f5f5f7;
  --analysis-muted:#a3a3aa;--analysis-primary:#f5f5f7;--analysis-on-primary:#171717;
  --analysis-selected-bg:#393048;--analysis-selected-text:#c4afff;color-scheme:dark;
 }
+/* Single-recording analysis configuration */
+.gen-analysis-head{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center}
+.gen-analysis-head h2{grid-column:2;text-align:center}
+.gen-analysis-head .gen-close{grid-column:3}
+.gen-section-title,.gen-panel .gen-analysis-config label{font-size:15px;font-weight:600;color:var(--analysis-text)}
+.gen-section-title{margin:8px 0 10px}
+.gen-panel .gen-analysis-config label small{color:var(--analysis-muted);font-weight:400}
+.gen-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gen-panel .gen-template-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:80px;padding:10px 12px;border:1.5px solid transparent;border-radius:12px;background:var(--analysis-field);text-align:left;color:var(--analysis-text);transition:background-color 150ms ease,border-color 150ms ease}
+.gen-panel .gen-template-card[aria-checked="true"]{background:var(--analysis-surface);border-color:var(--analysis-primary)}
+.gen-template-name{display:flex;align-items:center;gap:6px;min-width:0;padding-right:14px}
+.gen-template-name i,.gen-template-name i svg{width:20px;height:20px;flex:none}
+.gen-template-name strong{font-size:15px;font-weight:600;line-height:20px}
+.gen-panel .gen-template-card small{margin:0;font-size:12px;line-height:16px;color:var(--analysis-muted);overflow-wrap:anywhere}
+.gen-template-check{display:none;position:absolute;right:8px;top:8px;width:16px;height:16px;place-items:center;background:var(--analysis-primary);color:var(--analysis-on-primary);border-radius:50%}
+.gen-template-card[aria-checked="true"] .gen-template-check{display:grid}
+.gen-panel .gen-analysis-config > .gen-lang{margin:16px 0 0}
+.gen-panel .gen-analysis-config > label{margin:20px 0 10px}
+.gen-analysis-config .gen-text{height:106px;padding:12px 14px 22px}
+.gen-analysis-config .gen-text textarea{height:100%;display:block}
 @media(max-width:374px){.gen-tags{gap:4px}.gen-tags button{padding:8px 6px}.gen-card .gen-body{padding:12px}}
 .out-data{overflow-x:auto}
 .out-data table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
@@ -2399,7 +2415,7 @@ function accountView(){
  else if(['name','password','email'].includes(dialog)){const current=dialog==='name'?state.profile.name:dialog==='email'?a.email:'';editor=`<form id="account-edit-form" class="profile-edit-form"><input type="hidden" name="field" value="${dialog}"><label>${label}<input name="value" type="${dialog==='password'?'password':'text'}" value="${escapeHtml(current)}" placeholder="${dialog==='password'?'请输入新密码':`请输入${label}`}" minlength="${dialog==='password'?6:1}" required></label><button class="profile-edit-save" type="submit">保存</button></form>`;}
  return `<section class="account-page"><header class="account-header"><button data-action="account-back" aria-label="返回">${icon('back',24,2)}</button><h1>个人资料</h1><span></span></header><div class="account-profile-hero"><div class="account-avatar-wrap"><div class="account-avatar">${state.profile.avatar?`<img src="${state.profile.avatar}" alt="个人头像">`:`<span class="avatar-silhouette">${icon('user',58,1.25)}</span>`}</div></div><button class="account-profile-name" data-action="account-profile-edit">${escapeHtml(state.profile.name)}</button></div><section class="account-group"><button class="account-row" data-action="account-edit" data-value="email"><span>邮箱</span><small>${escapeHtml(a.email)}</small>${icon('right',19,1.8)}</button><button class="account-row" data-action="account-edit" data-value="password"><span>修改密码</span>${icon('right',19,1.8)}</button><div class="account-row static"><span>登录方式</span><small>${escapeHtml(a.loginMethod)}</small></div></section><button class="account-delete" data-action="account-edit" data-value="delete">注销账号</button>${dialog?`<div class="sheet-root" data-action="account-backdrop"><section class="bottom-sheet ${dialog==='profile'?'account-profile-edit-sheet':''}" role="dialog" aria-modal="true"><div class="sheet-grabber"></div><div class="sheet-heading"><h2>${title}</h2><button class="icon-button" data-action="account-close" aria-label="关闭">${icon('close',21)}</button></div>${editor}</section></div>`:''}</section>`;
 }
-function badgeEditorView(){return `<section class="badge-editor-page"><iframe title="墨水屏管理" src="badge-editor.html?feature=personal-badge-crop-v2&v=mode-6" allow="clipboard-read; clipboard-write"></iframe></section>`;}
+function badgeEditorView(){return `<section class="badge-editor-page"><iframe title="墨水屏管理" src="badge-editor.html?feature=personal-badge-crop-v2&v=mode-7" allow="clipboard-read; clipboard-write"></iframe></section>`;}
 const TEMPLATE_CATEGORIES=['全部','自定义','推荐','销售','房地产','医疗','保险'];
 const OFFICIAL_TEMPLATE_DATE=Date.UTC(2026,11,15);
 function officialTemplate(id,name,context,chapters){const modules=chapters.map((chapter,index)=>({id:`${id}-chapter-${index+1}`,name:chapter.name,context:chapter.context,...(chapter.accuracy?{description:chapter.description,requirements:chapter.requirements,accuracy:chapter.accuracy}:{}),sortOrder:index}));return {id,name,category:'推荐',context,modules,createdAt:OFFICIAL_TEMPLATE_DATE,updatedAt:OFFICIAL_TEMPLATE_DATE,isOfficial:true,official:true,custom:false,sections:modules.map(chapter=>({title:chapter.name,description:chapter.description||templateChapterSummary(chapter.context),context:chapter.context}))};}

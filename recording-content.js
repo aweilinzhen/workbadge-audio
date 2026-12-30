@@ -230,82 +230,49 @@ const outputs=(()=>{
   audio:['用语音讲解录音要点','概括核心内容','重点解读','通俗易懂']
  };
  const languages=['跟随原文','简体中文','English','日本語'];
- const analysisCommands=[
-  ['重点分析风险','识别本次沟通中存在的潜在风险、关键问题及可能产生的影响，并提出应对建议。'],
-  ['提取核心观点','提取本次沟通中的核心观点、重要结论及各方主要意见。'],
-  ['提供改进建议','分析本次沟通中存在的问题与不足，并提出具体、可执行的改进建议。'],
-  ['分析客户需求','分析本次沟通中客户的核心需求、潜在需求、关注重点、购买意向及顾虑，并提供后续跟进建议。'],
-  ['复盘销售沟通','分析本次销售沟通中的表现，包括需求挖掘、产品介绍、异议处理及成交引导，提炼亮点与改进建议。'],
-  ['挖掘潜在机会','识别本次沟通中潜在的合作机会、未被满足的需求及可进一步推进的事项。']
+ const analysisTemplates=[
+  {id:'insight-adaptive',name:'自适应洞察',description:'自动识别场景与分析方向',color:'#8562da',glyph:'sparkles',
+   placeholder:'例如，重点分析潜在风险及改进建议'},
+  {id:'insight-business',name:'业务洞察',description:'挖掘业务痛点与增长机会',color:'#df8641',glyph:'briefcase',
+   placeholder:'例如，重点分析业务痛点及合作机会'},
+  {id:'insight-depth',name:'观点分析',description:'梳理核心观点与意见分歧',color:'#5089da',glyph:'note',
+   placeholder:'例如，重点分析核心观点及意见分歧'},
+  {id:customerInsightTemplate.id,name:'客户洞察',description:'识别客户需求与采购意向',color:'#29976c',glyph:'user',
+   placeholder:'例如，重点分析客户预算及采购意向'}
  ];
- let language=languages[0],prompt='',commandNoticeTimer;
- const selectedCommands=new Map();
- function trackCommandEdit(next){
-  if(!selectedCommands.size||next===prompt)return;
-  if(!next){selectedCommands.clear();return;}
-  let start=0,oldEnd=prompt.length,newEnd=next.length;
-  while(start<oldEnd&&start<newEnd&&prompt[start]===next[start])start++;
-  while(oldEnd>start&&newEnd>start&&prompt[oldEnd-1]===next[newEnd-1]){oldEnd--;newEnd--;}
-  const delta=newEnd-oldEnd;
-  for(const [id,range] of selectedCommands){
-   const insertion=start===oldEnd;
-   if((insertion&&start>range.start&&start<range.end)||(!insertion&&start<range.end&&oldEnd>range.start)){
-    selectedCommands.delete(id);continue;
-   }
-   if(range.separator&&start<=range.start&&oldEnd>range.start-1)range.separator=false;
-   if(oldEnd<=range.start){range.start+=delta;range.end+=delta;}
-  }
- }
- function refreshCommandSelection(){
-  document.querySelectorAll('.gen-analysis-tags button').forEach(button=>button.setAttribute('aria-pressed',String(selectedCommands.has(Number(button.dataset.value)))));
- }
- function commandLimitNotice(){
-  const notice=document.querySelector('.gen-analysis-notice');if(!notice)return;
-  notice.textContent='自定义要求不能超过500字';notice.hidden=false;
-  clearTimeout(commandNoticeTimer);commandNoticeTimer=setTimeout(()=>{notice.hidden=true;},2200);
- }
- function toggleAnalysisCommand(index,field){
-  const range=selectedCommands.get(index);
-  if(range){
-   const start=range.start-(range.separator&&prompt[range.start-1]==='\n'?1:0);
-   let end=range.end;
-   selectedCommands.delete(index);
-   if(start===0){
-    for(const other of selectedCommands.values()){
-     if(other.start===end+1&&other.separator&&prompt[end]==='\n'){end++;other.separator=false;break;}
-    }
-   }
-   prompt=prompt.slice(0,start)+prompt.slice(end);
-   for(const other of selectedCommands.values()){
-    if(other.start>=end){other.start-=end-start;other.end-=end-start;}
-   }
-  }else{
-   const separator=prompt&&!prompt.endsWith('\n')?'\n':'';
-   const addition=separator+analysisCommands[index][1];
-   if(prompt.length+addition.length>500){commandLimitNotice();return;}
-   const start=prompt.length+separator.length;
-   prompt+=addition;selectedCommands.set(index,{start,end:prompt.length,separator:!!separator});
-  }
-  field.value=prompt;field.nextElementSibling.textContent=prompt.length+'/500';refreshCommandSelection();
+ let language=languages[0],prompt='',analysisTemplateId='insight-adaptive',analysisRetry=null;
+ const currentAnalysis=()=>analysisTemplates.find(t=>t.id===analysisTemplateId)||analysisTemplates[0];
+ function analysisGlyph(name){
+  if(name==='briefcase')return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-11 0v2h4v-2"/></svg>';
+  return icon(name,20,1.8);
  }
  const sliders='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>';
  function panel(){
-  const k=state.outputConfig, picking=state.outputSheet==='language';
-  const title=picking?'生成语言':k?'自定义生成':'生成内容';
-  const head=`<div class="gen-fixed"><div class="sheet-grabber"></div><div class="gen-head">${k?`<button data-action="out-config-back" aria-label="返回">${icon('back',22,2)}</button>`:''}<h2>${title}</h2><button class="gen-close" data-action="out-close" aria-label="关闭">${icon('close',18)}</button></div></div>`;
+  const k=state.outputConfig, picking=state.outputSheet==='language', analysis=k==='analysis';
+  const title=picking?'生成语言':analysis?'深度分析':k?'自定义生成':'生成内容';
+  const head=`<div class="gen-fixed"><div class="sheet-grabber"></div><div class="gen-head ${analysis?'gen-analysis-head':''}">${k?`<button data-action="out-config-back" aria-label="返回">${icon('back',22,2)}</button>`:''}<h2>${title}</h2><button class="gen-close" data-action="out-close" aria-label="关闭">${icon('close',18)}</button></div></div>`;
   if(!k)return head+`<div class="gen-grid">${Object.entries(types).map(([key,[name]])=>`<div class="gen-card">
     <button class="gen-body" data-action="out-create" data-value="${key}">${glyph(key)}<strong>${name}</strong><small>${hints[key][0]}</small></button>
     <button class="gen-tune" data-action="out-config" data-value="${key}" aria-label="自定义生成${name}">${sliders}</button></div>`).join('')}</div>`;
   if(picking)return head+languages.map(l=>`<button class="gen-lang" data-action="out-pick" data-value="${l}">${l}${language===l?icon('check',20):''}</button>`).join('');
-  const placeholder=k==='table'?'描述需要提取的数据及表格字段，例如事项、负责人、截止时间、完成状态。':k==='audio'?'描述你希望重点讲解的内容，例如核心观点、关键结论或行动建议。':k==='analysis'?'描述你希望 AI 重点分析的内容，例如关注潜在风险、用户需求或改进建议。':`描述你希望 AI 生成的${types[k][0]}包含哪些内容。`;
+  const languageField=`<button class="gen-lang" data-action="out-language">生成语言<span>${language}${icon('right',16)}</span></button>`;
+  if(analysis){
+   const t=currentAnalysis();
+   const templates=`<h3 class="gen-section-title">洞察模板</h3><div class="gen-template-grid" role="radiogroup" aria-label="洞察模板">${analysisTemplates.map(item=>`
+    <button type="button" role="radio" aria-checked="${item.id===t.id}" data-action="out-analysis-template" data-value="${item.id}" class="gen-template-card">
+     <span class="gen-template-name"><i style="color:${item.color}">${analysisGlyph(item.glyph)}</i><strong>${item.name}</strong></span>
+     <small>${item.description}</small><span class="gen-template-check" aria-hidden="true">${icon('check',12,2.5)}</span>
+    </button>`).join('')}</div>`;
+   const fields=templates+languageField+`<label for="out-prompt">补充要求<small>选填</small></label>
+    <div class="gen-text"><textarea id="out-prompt" maxlength="500" placeholder="${esc(t.placeholder)}">${esc(prompt)}</textarea><output>${prompt.length}/500</output></div>`;
+   return head+`<div class="gen-analysis-config">${fields}</div><div class="gen-analysis-footer"><button class="gen-start" data-action="out-config-start">开始分析</button></div>`;
+  }
+  const placeholder=k==='table'?'描述需要提取的数据及表格字段，例如事项、负责人、截止时间、完成状态。':k==='audio'?'描述你希望重点讲解的内容，例如核心观点、关键结论或行动建议。':`描述你希望 AI 生成的${types[k][0]}包含哪些内容。`;
   const fields=`<div class="gen-kind">${glyph(k)}<div><strong>${types[k][0]}</strong><small>${types[k][1]}</small></div></div>
-  <button class="gen-lang" data-action="out-language">生成语言<span>${language}${icon('right',16)}</span></button>
-  <label for="out-prompt">自定义要求<small>选填</small></label>
+  ${languageField}<label for="out-prompt">自定义要求<small>选填</small></label>
   <div class="gen-text"><textarea id="out-prompt" maxlength="500" placeholder="${placeholder}">${esc(prompt)}</textarea><output>${prompt.length}/500</output></div>
-  ${k==='analysis'?`<div class="gen-tags gen-analysis-tags">${analysisCommands.map(([label],i)=>`<button data-action="out-analysis-tag" data-value="${i}" aria-pressed="${selectedCommands.has(i)}">${label}</button>`).join('')}</div><div class="gen-analysis-notice" role="status" hidden></div>`:
-  `<div class="gen-tags">${hints[k].slice(1).map(t=>`<button data-action="out-tag" data-value="${t}">${t}</button>`).join('')}</div>`}`;
-  const start=`<button class="gen-start" data-action="out-config-start">开始生成</button>`;
-  return head+(k==='analysis'?`<div class="gen-analysis-config">${fields}</div><div class="gen-analysis-footer">${start}</div>`:fields+start);
+  <div class="gen-tags">${hints[k].slice(1).map(t=>`<button data-action="out-tag" data-value="${t}">${t}</button>`).join('')}</div>`;
+  return head+fields+`<button class="gen-start" data-action="out-config-start">开始生成</button>`;
  }
  function updatePanel(){
   const el=document.querySelector('.gen-panel');
@@ -314,7 +281,6 @@ const outputs=(()=>{
  }
  document.addEventListener('input',e=>{
   if(e.target.id!=='out-prompt')return;
-  if(state.outputConfig==='analysis'){trackCommandEdit(e.target.value);refreshCommandSelection();}
   prompt=e.target.value;
   e.target.nextElementSibling.textContent=prompt.length+'/500';
  });
@@ -333,19 +299,22 @@ const outputs=(()=>{
   const save=()=>localStorage.setItem(storage(file.id),JSON.stringify(rows));
   switch(a){
    case 'out-dismiss':if(e.target!==b)return;
-   case 'out-close':state.outputSheet=null;state.outputConfig=null;break;
-   case 'out-config':e.stopPropagation();state.outputConfig=v;language=languages[0];prompt='';selectedCommands.clear();return updatePanel();
+   case 'out-close':state.outputSheet=null;state.outputConfig=null;analysisRetry=null;break;
+   case 'out-config':e.stopPropagation();state.outputConfig=v;language=languages[0];prompt='';analysisTemplateId='insight-adaptive';analysisRetry=null;return updatePanel();
+   case 'out-analysis-template':{
+    if(state.outputConfig!=='analysis'||!analysisTemplates.some(t=>t.id===v))return;
+    analysisTemplateId=v;
+    document.querySelectorAll('.gen-template-card').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.value===v)));
+    const field=document.getElementById('out-prompt');
+    if(field)field.placeholder=currentAnalysis().placeholder;
+    return;
+   }
    case 'out-config-back':
     if(state.outputSheet==='language')state.outputSheet='create';
-    else state.outputConfig=null;
+    else {state.outputConfig=null;analysisRetry=null;}
     return updatePanel();
    case 'out-language':state.outputSheet='language';return updatePanel();
    case 'out-pick':language=v;state.outputSheet='create';return updatePanel();
-   case 'out-analysis-tag':{
-    const index=Number(v),field=document.getElementById('out-prompt');
-    if(state.outputConfig==='analysis'&&analysisCommands[index]&&field)toggleAnalysisCommand(index,field);
-    return;
-   }
    case 'out-tag':{
     const field=document.getElementById('out-prompt');
     const addition=(field.value?'；':'')+v;
@@ -355,8 +324,9 @@ const outputs=(()=>{
    case 'out-config-start':{
     const k=state.outputConfig;
     const config={language,prompt};
-    state.outputConfig=null;state.outputSheet=null;
-    return generate(file,k,null,'insight-adaptive',config);
+    const templateId=k==='analysis'?analysisTemplateId:'insight-adaptive',retry=k==='analysis'?analysisRetry:null;
+    state.outputConfig=null;state.outputSheet=null;analysisRetry=null;
+    return generate(file,k,retry,templateId,config);
    }
    case 'out-add':state.outputConfig=null;state.outputSheet='create';break;
    case 'out-more':state.outputTarget=v;state.outputSheet='menu';break;
@@ -366,12 +336,14 @@ const outputs=(()=>{
     row.title=title;row.renamed=true;save();state.outputSheet=null;break;
    }
    case 'out-delete':rows.splice(rows.indexOf(row),1);save();state.outputSheet=null;break;
-   case 'out-create':state.outputSheet=null;return v==='analysis'?insightAction('insight-create'):generate(file,v);
+   case 'out-create':state.outputSheet=null;return generate(file,v);
    case 'out-retry':
     state.outputSheet=null;
     if(row.type==='analysis'){
-     if(row.templateId===customerInsightTemplate.id)return generate(file,'analysis',row.id,customerInsightTemplate.id);
-     state.outputRetry=row.id;return insightAction('insight-retry');
+     state.outputSheet='create';state.outputConfig='analysis';analysisRetry=row.id;
+     analysisTemplateId=analysisTemplates.some(t=>t.id===row.templateId)?row.templateId:'insight-adaptive';
+     language=row.generationConfig?.language||languages[0];prompt=row.generationConfig?.prompt||'';
+     break;
     }
    case 'out-customer-copy':case 'out-customer-share':case 'out-customer-export':
     return exportCustomerInsight(row,a);

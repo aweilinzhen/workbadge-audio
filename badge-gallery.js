@@ -65,24 +65,60 @@ function initPersonalGallery(api) {
   sheet.innerHTML='<div class="gallery-action-sheet" role="dialog" aria-modal="true" aria-label="图片操作"><div class="gallery-handle"></div><button id="galleryReplace">'+ico('replace')+' 更换图片</button><button id="galleryDelete">'+ico('trash')+' 删除图片</button></div>';
   phone.append(sheet);
   const modeSheet=document.createElement('div');modeSheet.className='gallery-overlay gallery-mode-overlay';modeSheet.hidden=true;
-  modeSheet.innerHTML='<section class="gallery-action-sheet gallery-mode-sheet" role="dialog" aria-modal="true" aria-labelledby="galleryModeTitle"><div class="gallery-handle"></div><h2 id="galleryModeTitle">显示模式</h2><div class="gallery-mode-options" role="radiogroup" aria-label="显示模式"></div></section>';
+  modeSheet.innerHTML='<section class="gallery-action-sheet gallery-mode-sheet" role="dialog" aria-modal="true" aria-labelledby="galleryModeTitle"><div class="gallery-handle"></div><h2 id="galleryModeTitle">显示模式</h2><div class="gallery-mode-options" role="radiogroup" aria-label="显示模式"></div><button type="button" class="gallery-mode-save">保存</button></section>';
   const modeOptions=modeSheet.querySelector('.gallery-mode-options');
+  const modeSave=modeSheet.querySelector('.gallery-mode-save');
+  let draftMode=null;
+  function selectModeCard(mode){
+    draftMode=mode;
+    modeOptions.querySelectorAll('[data-mode-choice]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.modeChoice===mode)));
+  }
   Object.entries(displayModes).forEach(([key,option])=>{
     const button=document.createElement('button');button.type='button';button.dataset.modeChoice=key;
     button.setAttribute('role','radio');button.innerHTML='<span class="gallery-mode-copy"><strong>'+option.name+'</strong><small>'+option.description+'</small></span><span class="gallery-mode-radio" aria-hidden="true"></span>';
     modeOptions.append(button);
-    button.onclick=()=>{closeModeSheet();chooseDisplayMode(key);};
+    button.onclick=()=>{if(!busy)selectModeCard(key);};
   });
   phone.append(modeSheet);
-  function closeModeSheet(){modeSheet.hidden=true;$('#galleryModeButton').setAttribute('aria-expanded','false');$('#galleryModeButton').focus();}
+  function closeModeSheet(){
+    if(busy)return;
+    draftMode=null;modeSheet.hidden=true;$('#galleryModeButton').setAttribute('aria-expanded','false');$('#galleryModeButton').focus();
+  }
   $('#galleryModeButton').onclick=()=>{
     if(busy||syncing)return;
     const current=badge(selected)?.displayMode||'dither';
-    modeOptions.querySelectorAll('[data-mode-choice]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.modeChoice===current)));
+    selectModeCard(current);
     modeSheet.hidden=false;$('#galleryModeButton').setAttribute('aria-expanded','true');
     modeOptions.querySelector('[aria-checked="true"]')?.focus();
   };
   modeSheet.onclick=e=>{if(e.target===modeSheet)closeModeSheet();};
+  modeSave.onclick=async()=>{
+    if(!draftMode||busy||syncing)return;
+    modeSave.disabled=true;
+    try{if(await chooseDisplayMode(draftMode))closeModeSheet();}
+    finally{modeSave.disabled=false;}
+  };
+  const modePanel=modeSheet.querySelector('.gallery-mode-sheet');
+  let modeDrag=null,modeSuppressClick=false;
+  modePanel.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||busy)return;
+    modeDrag={id:e.pointerId,y:e.clientY,dy:0};
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!modeDrag||e.pointerId!==modeDrag.id)return;
+    modeDrag.dy=Math.max(0,e.clientY-modeDrag.y);
+    if(modeDrag.dy>8)modePanel.style.transform='translateY('+modeDrag.dy+'px)';
+  });
+  function finishModeDrag(e){
+    if(!modeDrag||e.pointerId!==modeDrag.id)return;
+    const dismiss=e.type==='pointerup'&&modeDrag.dy>60;
+    if(modeDrag.dy>10){modeSuppressClick=true;setTimeout(()=>{modeSuppressClick=false;},0);}
+    modeDrag=null;modePanel.style.transform='';
+    if(dismiss)closeModeSheet();
+  }
+  window.addEventListener('pointerup',finishModeDrag);
+  window.addEventListener('pointercancel',finishModeDrag);
+  modePanel.addEventListener('click',e=>{if(modeSuppressClick){e.preventDefault();e.stopPropagation();}},true);
   let menuId=null;
   function setTab(value){tab=value;render();}
   function render(){
@@ -252,11 +288,13 @@ function initPersonalGallery(api) {
   }
   $('#galleryBack').onclick=()=>{if(!syncing&&!busy){++previewTicket;back('list');}};
   async function chooseDisplayMode(mode){
-    const b=badge(selected);if(!b||!displayModes[mode]||busy||syncing||b.displayMode===mode)return;
+    const b=badge(selected);if(!b||!displayModes[mode]||busy||syncing)return false;
+    if(b.displayMode===mode)return true;
     busy=true;updateModes();updateButton();
     try{const a=adjustment(b),thumb=await thumbnail(b,a,mode);
-      if(await saveBadge(b,{displayMode:mode,croppedImage:thumb})){syncLabel='';paintPreview(b);}
-    }catch(e){toast('图片处理失败');}
+      if(await saveBadge(b,{displayMode:mode,croppedImage:thumb})){syncLabel='';paintPreview(b);return true;}
+      return false;
+    }catch(e){toast('图片处理失败');return false;}
     finally{busy=false;updateModes();updateButton();}
   }
   $('#gallerySync').onclick=async()=>{
