@@ -38,6 +38,10 @@ const deepContent=(()=>{
   ]
  };
  const text=s=>String(s?.text??s?.transcript??'');
+ function mockHeadline(value,topic){
+  const rules=[[/存储|权限|私有化/,'客户重点关注录音数据安全'],[/续航|连续录音/,'连续录音续航需要进一步验证'],[/价格|预算|报价|成本/,'采购成本仍需进一步确认'],[/弱网|断点续传|断线恢复/,'上传稳定性需要专项验证'],[/访谈|说话人/,'多人访谈校对需要场景演示'],[/采购|试点|合作/,'合作推进需要确认试点计划'],[/重试|上传状态/,'录音上传需要完善重试反馈']];
+  return rules.find(([pattern])=>pattern.test(value))?.[1]||String(topic||'相关发现').slice(0,24)+'的分析发现';
+ }
  function evidence(files,checks){
   const all=files.flatMap(f=>transcriptFor(f).map((s,i)=>({recordingId:f.id,recordingName:f.title,segmentIndex:i,quote:text(s),startOffset:segmentStartSeconds(s),recordingTime:+new Date(f.fullDate.replace(' ','T')),isAvailable:true})));
   const hits=checks.map(re=>all.find(s=>re.test(s.quote)));
@@ -117,11 +121,12 @@ const deepContent=(()=>{
    const words=topic.match(/[一-龥]{2}|[a-zA-Z0-9]+/g)||[];
    const pattern=custom?null:patterns[report.templateId]?.[i];
    const candidates=files.flatMap(f=>transcriptFor(f).map((s,j)=>({f,s,j,q:text(s)})))
+    .filter(x=>!x.f.isMockRecording||x.j>0)
     .filter(x=>x.q&&!used.has(x.q)&&(custom?words.some(w=>x.q.includes(w)):pattern?.test(x.q)));
    if(!candidates.length)continue;
    const x=candidates[0];used.add(x.q);
    const ref={recordingId:x.f.id,recordingName:x.f.title,recordingTime:+new Date(x.f.fullDate.replace(' ','T')),segmentIndex:x.j,startOffset:segmentStartSeconds(x.s),quote:x.q,isAvailable:true};
-   const title=x.q.replace(/[。！？]+$/,'').slice(0,24);
+   const title=x.f.isMockRecording?mockHeadline(x.q,topic):x.q.replace(/[。！？]+$/,'').slice(0,24);
    const actions=(summaryFor(x.f).actions||[]).filter(a=>typeof a==='string').slice(0,2);
    out.push({category:topic,type:topic,title,summary:x.q,text:x.q,intro:x.q,relatedRecordings:[ref],
     detail:{version:1,coreFinding:x.q,analysis:[{title:topic,text:x.q}],evidence:[ref],actions}});
@@ -164,5 +169,36 @@ const deepContent=(()=>{
   }
   return {version:1,coreFinding:c.summary||c.text||c.intro||'',analysis:sections.filter(s=>!/行动|建议|下一步|后续/.test(s.title)),evidence,actions:actions.slice(0,4)};
  }
- return {build,extract,fallback,talkDetail,autoDetail};
+ // Reader-only presentation. Keep stored reports and their generation flow intact.
+ function readingDetail(card,files){
+  const original=card.detail||fallback(card,files);
+  const ids=new Set((card.relatedRecordings||[]).map(r=>r.recordingId));
+  const refs=files.filter(f=>ids.has(f.id));
+  const mock=refs.length&&refs.every(f=>f.isMockRecording);
+  const templateId=/话术/.test(card.category||card.type)?'talk':/客户需求|客户异议/.test(card.category||card.type)?'customer':'all';
+  const matched=mock?build({templateId},refs).find(r=>r.category===(card.category||card.type)):null;
+  const row=mock?Object.values(recipes).flat().find(r=>r.title===card.title||r.title===matched?.title):null;
+  const curated={
+   '4G 工卡进入关键验证阶段':{
+    coreFinding:'近期项目讨论集中在弱网上传恢复及连续录音续航表现。网络切换可能中断上传，持续使用 4G 也会增加功耗，这两项指标将影响下一阶段的产品评审。',
+    analysis:[{title:'上传稳定性',text:'网络切换及弱网环境可能导致录音传输中断，恢复机制不完善会影响录音数据的完整性。'},{title:'设备续航',text:'连续录音与 4G 上传同时进行可能增加设备功耗，影响全天使用体验。'}],
+    actions:['补充弱网及断网恢复测试。','验证连续录音与上传场景下的续航表现。','整理测试结果并提交项目评审。']
+   }
+  };
+  const chosen=mock?curated[card.title]||row:null;
+  let coreFinding=chosen?.coreFinding||chosen?.summary||original.coreFinding||'';
+  if(mock){
+   coreFinding=coreFinding.replace(/^近\d+天的\d+条录音涉及[^。]*。/,'').replace(/录音中提到：/g,'');
+   if(!coreFinding.trim())coreFinding=original.evidence?.[0]?.quote||'';
+   coreFinding=coreFinding.replace(/[，。](?:建议|下一步|后续应|应先|需要先|可先)[^。]*。?/g,'。');
+   const sentences=coreFinding.match(/[^。！？]+[。！？]?/g)||[];
+   coreFinding=sentences.filter(s=>!(/^(建议|下一步|请|应先|后续应)/.test(s.trim()))).join('').slice(0,120);
+  }
+  const analysis=(chosen?.analysis||original.analysis||[]).map(s=>Array.isArray(s)?{title:s[0],text:s[1]}:s)
+   .map(s=>mock?{...s,text:(s.text||'').replace(/[，。](?:建议|下一步|后续应|应先|需要先|可先)[^。]*。?/g,'。')}:s)
+   .filter(s=>s?.title&&s.text&&!/行动|建议|下一步|后续/.test(s.title)&&s.text!==coreFinding);
+  const actions=(chosen?.actions||original.actions||[]).filter(a=>typeof a==='string'&&a.trim());
+  return {...original,coreFinding,analysis,actions:[...new Set(actions)].slice(0,3)};
+ }
+ return {build,extract,fallback,talkDetail,autoDetail,mockHeadline,readingDetail};
 })();

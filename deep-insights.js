@@ -44,7 +44,7 @@ const deep=(()=>{
   if(!r)return nav+`<div class="di-empty">${art()}<h2>洞察正在积累中</h2><p>AI 将根据你近期的录音，自动发现值得关注的信息、潜在机会及行动建议。</p>${primary('add','新建洞察')}</div>`;
   return nav+`<div class="overall-deck" tabindex="0">${r.items.map((c,i)=>`<div class="overall-slide"><article class="overall-card" style="--glow:${c.light}88;--ink:${c.ink};--tint:${c.light}36">
    <button class="di-card-main" data-action="overall-detail" data-value="${i}">${overallArtwork(c)}
-   <small>${esc(c.category||c.type||'')}</small><strong>${overallTitle(c)}</strong><span class="overall-copy">${esc(c.summary||c.text||'')}</span><span class="di-view-detail">查看详情 ${chev()}</span></button>
+   <small>${esc(c.category||c.type||'')}</small><strong>${overallTitle(c)}</strong><span class="overall-copy">${esc(c.summary||c.text||'')}</span></button>
    <div class="di-card-meta">${button('related','关联 '+c.relatedRecordings.length+' 条录音 '+chev(),String(i))}
    <time>${new Date(r.completedAt||r.createdAt).getMonth()+1}月${new Date(r.completedAt||r.createdAt).getDate()}日 ${new Date(r.completedAt||r.createdAt).toTimeString().slice(0,5)}</time></div>
    </article></div>`).join('')}</div>
@@ -136,36 +136,43 @@ const deep=(()=>{
    }).join('')}</div></section>`).join('')||'<p class="overall-history-empty">暂无历史洞察</p>')+'</div>';
  }
  function links(p,all=false,limit=Infinity){
-  const refs=api.related(current(p).id,all?null:card(p).id);
+  const refs=[...new Map(api.related(current(p).id,all?null:card(p).id).map(s=>[s.recordingId,s])).values()];
   return '<div class="di-links">'+(refs.slice(0,limit).map(s=>button('source',`<span>${esc(s.recordingName)}<small>${s.isAvailable?formatRecordingTimestamp(new Date(s.recordingTime)).slice(0,16)+' · '+(api.find(s.recordingId)?.duration||''):'原录音暂不可用'}</small></span>${s.isAvailable?chev():''}`,s.recordingId,s.isAvailable?'':'disabled')).join('')||'<p>原录音暂不可用</p>')+'</div>';
  }
  function detail(p){
   const r=current(p),c=card(p);
   if(!c)return header('洞察详情')+'<div class="di-empty"><h2>洞察暂不可用</h2></div>';
-  const d=c.detail||deepContent.fallback(c,FILES);
-  const stamp=new Date(r.completedAt||r.createdAt);
-  const time=stamp.getMonth()+1+'月'+stamp.getDate()+'日 '+stamp.toTimeString().slice(0,5);
-  const refs=api.related(r.id,c.id);
-  const evidence=(d.evidence||[]).filter(e=>{
+  const d=deepContent.readingDetail(c,FILES);
+  const refs=[...new Map(api.related(r.id,c.id).map(s=>[s.recordingId,s])).values()];
+  const dateRange=r.from&&r.to?(r.from.replaceAll('-','.')+' – '+(r.from.slice(0,4)===r.to.slice(0,4)?r.to.slice(5):r.to).replaceAll('-','.')):'';
+  const files=refs.map(s=>FILES.find(f=>f.id===s.recordingId)).filter(Boolean);
+  const matched=files.length&&files.every(f=>f.isMockRecording)?deepContent.build(r,files).find(row=>row.category===(c.category||c.type)):null;
+  const rawTitle=c.title||r.title;
+  const fromMockTitle=files.length&&files.every(f=>f.isMockRecording)&&files.some(f=>rawTitle?.includes(f.title));
+  const title=matched?.title||(fromMockTitle?deepContent.mockHeadline(d.coreFinding||'',c.category||c.type):rawTitle);
+  const evidence=[...new Map((d.evidence||[]).filter(e=>{
    const f=FILES.find(x=>x.id===e.recordingId);
-   const s=f&&transcriptFor(f)[e.segmentIndex];
-   return !f||String(s?.text??s?.transcript??'')===e.quote;
-  }).map(e=>{
+   const segment=f&&transcriptFor(f)[e.segmentIndex];
+   return e.quote&&![d.talk?.client?.quote,d.talk?.sales?.quote].includes(e.quote)&&refs.some(s=>s.recordingId===e.recordingId)&&(!f||String(segment?.text??segment?.transcript??'')===e.quote);
+  }).map(e=>[e.recordingId+':'+e.segmentIndex,e])).values()];
+  const quotes=evidence.slice(0,2).map(e=>{
    const available=!!api.find(e.recordingId);
    const at=e.startOffset==null?'':String(Math.floor(e.startOffset/60)).padStart(2,'0')+':'+String(Math.floor(e.startOffset%60)).padStart(2,'0');
-   return '<button class="di-quote" data-action="overall-evidence" data-value="'+e.recordingId+':'+e.segmentIndex+'" '+(available?'':'disabled')+'><span>“'+esc(e.quote)+'”</span><small>'+esc(e.recordingName)+(at?' · '+at:'')+' '+chev()+'</small></button>';
+   return '<button class="di-quote" data-action="overall-evidence" data-value="'+e.recordingId+':'+e.segmentIndex+'" '+(available?'':'disabled')+'><span>“'+esc(e.quote)+'”</span><small><em>'+esc(e.recordingName)+'</em>'+(at?'<b>'+at+'</b>':'')+chev()+'</small></button>';
   }).join('');
-  const talk=d.talk?'<div class="di-reader-panel di-talk">'+
-   [['客户原话',d.talk.client.quote],['销售原话',d.talk.sales.quote],['存在问题',d.talk.problem],['推荐话术',d.talk.recommendation],['优化说明',d.talk.explanation]].map(([label,value])=>'<div class="'+(label==='推荐话术'?'di-recommend':'')+'"><h4>'+label+'</h4><p>'+esc(value)+'</p></div>').join('')+'</div>':'';
+  const talk=d.talk?'<div class="di-talk">'+
+   [['客户原话',d.talk.client?.quote],['销售原话',d.talk.sales?.quote],['存在问题',d.talk.problem],['推荐话术',d.talk.recommendation],['优化说明',d.talk.explanation]].filter(([,v])=>v).map(([label,value])=>'<div class="'+(label==='推荐话术'?'di-recommend':'')+'"><h4>'+label+'</h4><p>'+esc(value)+'</p></div>').join('')+'</div>':'';
+  const normalized=s=>String(s||'').replace(/[\s，。！？、]/g,'');
+  const analysis=d.talk?[]:(d.analysis||[]).filter(s=>s.title&&s.text&&normalized(s.text)!==normalized(d.coreFinding)&&!evidence.some(e=>normalized(e.quote)===normalized(s.text)));
+  const actions=(d.actions||[]).filter(a=>typeof a==='string'&&a.trim()).slice(0,3);
   return header('洞察详情')+'<article class="di-reader di-scroll" data-report="'+esc(r.id)+'" data-card="'+esc(c.id)+'">'+
-   '<div class="di-reader-tags"><span>'+esc(r.templateName)+'</span><span>'+esc(c.category||c.type)+'</span></div>'+
-   '<h2>'+esc(c.title)+'</h2><p class="di-reader-meta">'+esc(actual(r))+' · 关联'+refs.length+'条录音</p>'+
-   '<div class="di-finding"><h3>'+icon('sparkles',19,1.8)+'核心发现</h3><p>'+esc(d.coreFinding)+'</p></div>'+
-   (d.analysis.length?'<section class="di-reader-panel"><h3>详细分析</h3>'+d.analysis.map((s,i)=>'<div class="di-analysis-row"><b>'+String(i+1).padStart(2,'0')+'</b><div><h4>'+esc(s.title)+'</h4><p>'+esc(s.text)+'</p></div></div>').join('')+'</section>':'')+
-   talk+(evidence?'<section class="di-reader-section"><h3>分析依据</h3>'+evidence+'</section>':'')+
-   (d.actions.length?'<section class="di-reader-panel"><h3>行动建议</h3><ul>'+d.actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></section>':'')+
-   (refs.length?'<section class="di-reader-section"><h3>关联录音（'+refs.length+'）</h3>'+links(p)+'</section>':'')+
-   '<footer class="di-reader-footer">AI 生成于 '+time+'<br>内容由 AI 生成，仅供参考</footer></article>';
+   '<div class="di-reader-intro"><div class="di-reader-tags"><span>'+esc(r.templateName)+'</span><i>·</i><em>'+esc(c.category||c.type||'')+'</em></div>'+
+   '<h2>'+esc(title)+'</h2>'+(dateRange?'<p class="di-reader-meta">分析范围：'+esc(dateRange)+'</p>':'')+'</div>'+
+   (d.coreFinding?'<section class="di-finding"><h3>'+icon('sparkles',19,1.8)+'核心发现</h3><p>'+esc(d.coreFinding)+'</p></section>':'')+
+   ((analysis.length||talk)?'<section class="di-reader-panel"><h3>详细分析</h3>'+analysis.map((s,i)=>'<div class="di-analysis-row"><h4><b>'+String(i+1).padStart(2,'0')+'</b>'+esc(s.title)+'</h4><p>'+esc(s.text)+'</p></div>').join('')+talk+'</section>':'')+
+   (actions.length?'<section class="di-reader-panel"><h3>行动建议</h3><ul>'+actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></section>':'')+
+   (quotes||refs.length?'<section class="di-reader-panel di-quote-panel"><h3>分析依据</h3>'+quotes+(refs.length?'<button class="di-all-related" data-action="overall-related" data-value="">查看全部关联录音（'+refs.length+'） '+chev()+'</button>':'')+'</section>':'')+
+   '<footer class="di-reader-footer">内容由 AI 生成，仅供参考</footer></article>';
  }
 
  function overlay(p){
@@ -409,6 +416,8 @@ const deep=(()=>{
   bindOverallDeck(p);
   document.querySelectorAll('.di-page .overall-card').forEach(el=>{
    el.addEventListener('click',e=>{if(!e.target.closest('button'))el.querySelector('.di-card-main')?.click()});
+   const related=el.querySelector('.di-card-meta button');
+   related?.addEventListener('click',e=>{e.stopPropagation();action('related',related.dataset.value,e,related)});
   });
   const reader=document.querySelector('.di-reader');
   if(reader){
